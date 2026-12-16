@@ -177,6 +177,38 @@
       gap: 12px;
     }
 
+    /* Speed Hook Banner */
+    .speed-hook-bar {
+      background: linear-gradient(90deg, #fef3c7 0%, #fde68a 100%);
+      border: 1.5px solid #f59e0b;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .speed-hook-title {
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #92400e;
+    }
+    .speed-hook-sub {
+      font-size: 0.78rem;
+      color: #78350f;
+    }
+    .speed-live-pill {
+      background: #14532d;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
     /* Wallet & Weekly Progress */
     .wallet-stats {
       display: grid;
@@ -419,6 +451,15 @@
     <!-- TAB 1: WORD SEARCH PUZZLE -->
     <section id="tab-play" class="tab-panel">
       <div class="card">
+        <!-- Speed Challenge Hook Banner -->
+        <div class="speed-hook-bar">
+          <div>
+            <div class="speed-hook-title">⚡ Beat the Clock for Double Points!</div>
+            <div class="speed-hook-sub">Solve in &le;30s = <strong>200 pts</strong> &bull; &le;60s = <strong>160 pts</strong> &bull; &le;90s = <strong>130 pts</strong></div>
+          </div>
+          <div class="speed-live-pill" id="liveSpeedBadge">⚡ Lightning Tier: 200 pts</div>
+        </div>
+
         <div class="game-toolbar">
           <div class="lang-group">
             <button class="btn-outline btn-sm lang-btn active" data-lang="en">English</button>
@@ -435,13 +476,13 @@
         <div class="puzzle-layout">
           <div>
             <div class="ws-grid" id="wsGrid" aria-label="Word Search Grid"></div>
-            <p class="muted" style="margin:8px 0 0;">Swipe/drag across letters (or tap start &amp; end letter) horizontally, vertically, or diagonally.</p>
+            <p class="muted" style="margin:8px 0 0;">Swipe/drag across letters horizontally, vertically, or diagonally. <span id="bankSourceTag"></span></p>
           </div>
 
           <div>
             <div class="card-title">
               <span>Find These Words (<span id="foundCount">0</span>/<span id="totalWordsCount">0</span>)</span>
-              <span style="font-size:0.82rem;color:var(--accent);" id="roundPtsPreview">+100 pts / puzzle</span>
+              <span style="font-size:0.82rem;color:var(--accent);" id="roundPtsPreview">Win up to 200 pts</span>
             </div>
             <div class="word-chips" id="wordList"></div>
 
@@ -539,7 +580,7 @@
       <div class="grid-2">
         <div class="card">
           <div class="card-title">Centralized Storage Connection</div>
-          <p class="muted">Connect your private backend URL so player logins, points, referrals, and redemptions sync centrally across devices.</p>
+          <p class="muted">Connect your private backend URL so player logins, question bank words, points, referrals, and redemptions sync centrally.</p>
 
           <div class="field">
             <label for="storageModeSelect">Storage Mode</label>
@@ -551,20 +592,22 @@
 
           <div class="field">
             <label for="apiUrlInput">Backend Endpoint URL</label>
-            <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/AKfycbwMh-lWs2VXysTA5MNC_FlzIMWup44BDWGAY62bMLicDKLRPQE1D52ToypnWWZhAR2B/exec" />
+            <input type="url" id="apiUrlInput" />
           </div>
 
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn-primary btn-sm" id="saveSyncSettingsBtn">Save Connection</button>
+            <button class="btn-outline btn-sm" id="refreshWordsBtn">Reload Words from Server</button>
             <button class="btn-outline btn-sm" id="exportCsvBtn">Export Summary CSV</button>
           </div>
+          <p id="syncStatusText" class="muted" style="margin-top:8px;"></p>
         </div>
 
         <div class="card">
-          <div class="card-title">How to Play &amp; Win Weekly</div>
+          <div class="card-title">Speed Scoring &amp; Weekly Rules</div>
           <ul style="padding-left:18px;margin:6px 0;font-size:0.88rem;color:var(--muted);">
-            <li>Sign up or log in with your <strong>Name, Mobile Number, and Password</strong>.</li>
-            <li>Solve Word Search puzzles in <strong>English, Hindi, or Sanskrit</strong> to earn gameplay points.</li>
+            <li><strong>Solve Faster, Earn Higher:</strong> &le;30s = <strong>200 pts</strong>, 31–60s = <strong>160 pts</strong>, 61–90s = <strong>130 pts</strong>, &gt;90s = <strong>110 pts</strong> (each hint deducts 10 pts).</li>
+            <li>Solve Word Search puzzles in <strong>English, Hindi, or Sanskrit</strong> loaded live from your central word bank.</li>
             <li>Invite friends with your referral code to stack bonus points into your weekly pool.</li>
             <li>Claim up to <strong>100% of your accumulated weekly points</strong> before Sunday night and present your pass at our Surat outlet.</li>
           </ul>
@@ -624,9 +667,9 @@
 
   <script>
     /* =====================================================================
-       BAAAMBOOS GAMES — MODULAR ENGINE & CENTRALIZED SYNC ADAPTER
+       BAAAMBOOS GAMES — DYNAMIC WORD BANK + SPEED-BONUS ENGINE
        ===================================================================== */
-    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwMh-lWs2VXysTA5MNC_FlzIMWup44BDWGAY62bMLicDKLRPQE1D52ToypnWWZhAR2B/exec';
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwm06-dl0X68E04dri-JT_pwHyqkTy131cTh_8tCYTbvFD1BwgR0jNNLvLTFCHVixY/exec';
 
     const STORE_DETAILS = {
       brand: 'Baaamboos',
@@ -637,7 +680,7 @@
       timing: '10:30 AM to 8:30 PM (Monday to Sunday)'
     };
 
-    const WORD_BANKS = {
+    const FALLBACK_WORD_BANKS = {
       en: {
         label: 'English',
         fillers: ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','R','S','T','U','V','W','Y'],
@@ -662,6 +705,8 @@
     ];
 
     const savedCfg = JSON.parse(localStorage.getItem('baaamboos_config') || '{}');
+    const cachedWords = JSON.parse(localStorage.getItem('baaamboos_word_bank') || 'null');
+
     const state = {
       lang: 'en',
       grid: [],
@@ -674,6 +719,12 @@
       timerHandle: null,
       hintsUsed: 0,
       authMode: 'register',
+      liveWordBank: cachedWords || {
+        en: FALLBACK_WORD_BANKS.en.words,
+        hi: FALLBACK_WORD_BANKS.hi.words,
+        sa: FALLBACK_WORD_BANKS.sa.words
+      },
+      wordSource: cachedWords ? 'Live Bank' : 'Default Bank',
       session: JSON.parse(localStorage.getItem('baaamboos_session') || 'null'),
       config: {
         mode: savedCfg.mode || 'cloud',
@@ -710,7 +761,25 @@
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.remove('show'), 2800);
+      t._timer = setTimeout(() => t.classList.remove('show'), 3400);
+    }
+
+    /* Speed Bonus Calculation & Live Hook Indicator */
+    function getSpeedTier(seconds, hintsUsed = 0) {
+      let tier = 'Standard';
+      let icon = '🎯';
+      let speedBonus = 10;
+      if (seconds <= 30) { tier = 'Lightning'; icon = '⚡'; speedBonus = 100; }
+      else if (seconds <= 60) { tier = 'Fast'; icon = '🔥'; speedBonus = 60; }
+      else if (seconds <= 90) { tier = 'Quick'; icon = '🚀'; speedBonus = 30; }
+      const total = Math.max(25, 100 + speedBonus - hintsUsed * 10);
+      return { tier, icon, speedBonus, total };
+    }
+
+    function updateSpeedHookUI() {
+      const info = getSpeedTier(state.seconds, state.hintsUsed);
+      document.getElementById('liveSpeedBadge').textContent = `${info.icon} ${info.tier} Tier: ${info.total} pts`;
+      document.getElementById('roundPtsPreview').textContent = `Current pace: +${info.total} pts`;
     }
 
     /* =====================================================================
@@ -719,16 +788,41 @@
     async function callBackend(payload) {
       const useCloud = state.config.mode === 'cloud' && state.config.apiUrl.trim().startsWith('http');
       if (useCloud) {
-        const res = await fetch(state.config.apiUrl.trim(), {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
+        const url = new URL(state.config.apiUrl.trim());
+        Object.entries(payload || {}).forEach(([k, v]) => {
+          if (v !== undefined && v !== null) url.searchParams.set(k, String(v));
         });
-        const data = await res.json();
+        const res = await fetch(url.toString(), { method: 'GET' });
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (_) {
+          throw new Error('Server returned non-JSON. Redeploy Apps Script as a New Version.');
+        }
         if (data.error) throw new Error(data.error);
         return data;
       }
       return localFallbackBackend(payload);
+    }
+
+    async function loadRemoteWordBank(showNotification = false) {
+      try {
+        const res = await callBackend({ action: 'get_words' });
+        if (res && res.wordBank) {
+          ['en', 'hi', 'sa'].forEach(lang => {
+            if (Array.isArray(res.wordBank[lang]) && res.wordBank[lang].length >= 3) {
+              state.liveWordBank[lang] = res.wordBank[lang];
+            }
+          });
+          localStorage.setItem('baaamboos_word_bank', JSON.stringify(state.liveWordBank));
+          state.wordSource = 'Live Question Bank';
+          document.getElementById('bankSourceTag').textContent = `(${state.wordSource})`;
+          if (showNotification) showToast('Word bank refreshed from server!');
+        }
+      } catch (err) {
+        if (showNotification) showToast(`Word sync note: ${err.message}`);
+      }
     }
 
     function localFallbackBackend(payload) {
@@ -749,6 +843,10 @@
           totalPoints: gp + rp,
           redemption: player?.redemption?.week_id === weekId ? player.redemption : null
         };
+      }
+
+      if (payload.action === 'get_words') {
+        return { wordBank: state.liveWordBank };
       }
 
       if (payload.action === 'register') {
@@ -781,9 +879,10 @@
       }
 
       if (payload.action === 'complete_game') {
-        db.ledger.push({ mobile: payload.mobile, weekId, type: 'gameplay', points: payload.points });
+        const earned = getSpeedTier(payload.seconds, payload.hintsUsed).total;
+        db.ledger.push({ mobile: payload.mobile, weekId, type: 'gameplay', points: earned });
         localStorage.setItem('baaamboos_local_db', JSON.stringify(db));
-        return { wallet: computeLocalWallet(payload.mobile) };
+        return { earned, wallet: computeLocalWallet(payload.mobile) };
       }
 
       if (payload.action === 'claim_redemption') {
@@ -817,14 +916,20 @@
       state.foundWords.clear();
       state.placedWords = [];
       updateTimerUI();
+      updateSpeedHookUI();
 
       state.timerHandle = setInterval(() => {
         state.seconds++;
         updateTimerUI();
+        updateSpeedHookUI();
       }, 1000);
 
-      const bank = WORD_BANKS[state.lang];
-      const candidates = [...bank.words].sort(() => Math.random() - 0.5).slice(0, 6);
+      const fillers = FALLBACK_WORD_BANKS[state.lang].fillers;
+      const wordPool = (state.liveWordBank[state.lang] && state.liveWordBank[state.lang].length)
+        ? state.liveWordBank[state.lang]
+        : FALLBACK_WORD_BANKS[state.lang].words;
+
+      const candidates = [...wordPool].sort(() => Math.random() - 0.5).slice(0, 6);
       const grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
 
       for (const word of candidates) {
@@ -864,7 +969,7 @@
       for (let r = 0; r < GRID_SIZE; r++) {
         for (let c = 0; c < GRID_SIZE; c++) {
           if (grid[r][c] === null) {
-            grid[r][c] = bank.fillers[Math.floor(Math.random() * bank.fillers.length)];
+            grid[r][c] = fillers[Math.floor(Math.random() * fillers.length)];
           }
         }
       }
@@ -955,19 +1060,19 @@
 
         if (state.foundWords.size === state.placedWords.length) {
           clearInterval(state.timerHandle);
-          const speedBonus = Math.max(0, 40 - Math.floor(state.seconds / 4));
-          const earned = Math.max(25, 100 + speedBonus - state.hintsUsed * 10);
-          await recordCompletedPuzzle(earned);
+          const speedResult = getSpeedTier(state.seconds, state.hintsUsed);
+          await recordCompletedPuzzle(speedResult);
         }
       }
     }
 
-    async function recordCompletedPuzzle(earned) {
+    async function recordCompletedPuzzle(speedResult) {
+      const earned = speedResult.total;
       if (!state.session) {
         state.wallet.gameplayPoints += earned;
         state.wallet.totalPoints += earned;
         syncWalletUI();
-        showToast(`Puzzle Complete! +${earned} pts (Sign up to save centrally)`);
+        showToast(`${speedResult.icon} Solved in ${state.seconds}s (${speedResult.tier} Tier)! +${earned} pts (Sign up to save)`);
         return;
       }
 
@@ -977,11 +1082,13 @@
           mobile: state.session.player.mobile,
           password: state.session.password,
           roundId: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          seconds: state.seconds,
+          hintsUsed: state.hintsUsed,
           points: earned
         });
         state.wallet = res.wallet;
         syncWalletUI();
-        showToast(`Puzzle Complete! +${earned} pts added to your weekly wallet!`);
+        showToast(`${speedResult.icon} Solved in ${state.seconds}s (${speedResult.tier} Tier)! +${res.earned || earned} pts saved!`);
       } catch (err) {
         showToast(err.message);
       }
@@ -1122,10 +1229,11 @@
       const remaining = state.placedWords.find(w => !state.foundWords.has(w.word));
       if (!remaining) return;
       state.hintsUsed++;
+      updateSpeedHookUI();
       const [r, c] = remaining.coords[0];
       const cell = document.querySelector(`.ws-cell[data-r="${r}"][data-c="${c}"]`);
       if (cell) cell.classList.add('hinted');
-      showToast(`Hint highlighted for "${remaining.word}"`);
+      showToast(`Hint highlighted for "${remaining.word}" (-10 pts)`);
     });
 
     document.getElementById('quickRedeemNav').addEventListener('click', () => {
@@ -1208,6 +1316,10 @@
       const mobile = document.getElementById('authMobile').value.trim();
       const password = document.getElementById('authPassword').value;
       const referralCode = document.getElementById('authRefCode').value.trim().toUpperCase();
+      const submitBtn = document.getElementById('authSubmitBtn');
+      const oldLabel = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Connecting...';
 
       try {
         const res = await callBackend({
@@ -1225,10 +1337,13 @@
         showToast(`Welcome, ${res.player.name}!`);
       } catch (err) {
         errEl.textContent = err.message;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = oldLabel;
       }
     });
 
-    /* Settings & CSV Export */
+    /* Settings & Word Bank Refresh */
     document.getElementById('storageModeSelect').value = state.config.mode;
     document.getElementById('apiUrlInput').value = state.config.apiUrl;
 
@@ -1237,6 +1352,11 @@
       state.config.apiUrl = document.getElementById('apiUrlInput').value.trim() || DEFAULT_API_URL;
       localStorage.setItem('baaamboos_config', JSON.stringify(state.config));
       showToast('Storage settings saved!');
+    });
+
+    document.getElementById('refreshWordsBtn').addEventListener('click', async () => {
+      await loadRemoteWordBank(true);
+      initPuzzle();
     });
 
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
@@ -1253,7 +1373,7 @@
       a.click();
     });
 
-    /* Boot & Auto-refresh logged-in wallet */
+    /* Boot: Load central word bank first, then start puzzle & refresh wallet */
     (async function boot() {
       const urlRef = new URLSearchParams(window.location.search).get('ref');
       if (urlRef) {
@@ -1261,6 +1381,9 @@
       }
       initPuzzle();
       syncWalletUI();
+
+      await loadRemoteWordBank(false);
+      if (state.foundWords.size === 0) initPuzzle();
 
       if (state.session) {
         try {
