@@ -119,6 +119,13 @@
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.3);
     }
+    .btn-link {
+      background: transparent;
+      color: var(--primary);
+      padding: 4px 0;
+      font-size: 0.82rem;
+      text-decoration: underline;
+    }
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
 
     input, select, textarea {
@@ -403,9 +410,21 @@
     }
     .reward-img-frame img {
       width: 100%;
-      max-height: 290px;
-      object-fit: cover;
+      max-height: 310px;
+      object-fit: contain;
       display: block;
+      margin: 0 auto;
+    }
+
+    .alert-banner {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: var(--danger);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin: 8px 0;
     }
 
     .field { margin-bottom: 10px; }
@@ -430,6 +449,8 @@
       font-weight: 700;
       z-index: 60;
       display: none;
+      text-align: center;
+      max-width: 92vw;
     }
     .toast.show { display: block; }
     .hidden { display: none !important; }
@@ -600,7 +621,7 @@
       <div class="grid-2">
         <div class="card">
           <div class="card-title">Centralized Storage Connection</div>
-          <p class="muted">Connect your private backend URL so player logins, question bank words, Drive popup images, points, and redemptions sync centrally.</p>
+          <p class="muted">Connect your private backend URL so player logins, question bank words, Drive popup images, per-puzzle history, and redemptions sync centrally.</p>
 
           <div class="field">
             <label for="storageModeSelect">Storage Mode</label>
@@ -662,7 +683,7 @@
     </div>
   </div>
 
-  <!-- Login / Sign Up Modal -->
+  <!-- Login / Sign Up / Forgot Password Modal -->
   <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="card-title">
@@ -677,8 +698,8 @@
 
       <form id="authForm">
         <div class="field" id="nameFieldWrap">
-          <label for="authName">Full Name</label>
-          <input type="text" id="authName" placeholder="Enter your name" />
+          <label for="authName" id="authNameLabel">Full Name</label>
+          <input type="text" id="authName" placeholder="Enter your full name" />
         </div>
 
         <div class="field">
@@ -687,7 +708,7 @@
         </div>
 
         <div class="field">
-          <label for="authPassword">Password</label>
+          <label for="authPassword" id="authPasswordLabel">Password</label>
           <input type="password" id="authPassword" placeholder="Enter password (min 4 chars)" required />
         </div>
 
@@ -696,7 +717,11 @@
           <input type="text" id="authRefCode" placeholder="e.g. BAM123456" style="text-transform:uppercase;" />
         </div>
 
-        <p id="authErrorMsg" style="color:var(--danger);font-size:0.82rem;font-weight:700;margin:6px 0;"></p>
+        <div id="forgotWrap" class="hidden" style="text-align:right;margin-bottom:8px;">
+          <button type="button" class="btn-link" id="forgotPasswordBtn">Forgot Password?</button>
+        </div>
+
+        <div id="authErrorMsg" class="alert-banner hidden"></div>
         <button type="submit" class="btn-accent" style="width:100%;" id="authSubmitBtn">Create Account &amp; Start Playing</button>
       </form>
     </div>
@@ -706,7 +731,7 @@
 
   <script>
     /* =====================================================================
-       BAAAMBOOS GAMES — DRIVE IMAGE ROTATION + DYNAMIC WORDS + SPEED HOOK
+       BAAAMBOOS GAMES — COMPLETE ENGINE WITH AUTH, FORGOT PASSWORD & HISTORY
        ===================================================================== */
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwm06-dl0X68E04dri-JT_pwHyqkTy131cTh_8tCYTbvFD1BwgR0jNNLvLTFCHVixY/exec';
 
@@ -737,14 +762,6 @@
       }
     };
 
-    const DEFAULT_POPUP_IMAGES = [
-      {
-        name: 'Baaamboos — The Family Factory Outlet (@baaamboos)',
-        imageUrl: 'https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=' + encodeURIComponent('https://baaamboosmarketing1-web.github.io/baaamboos-games/'),
-        caption: 'Baaamboos (@baaamboos) • Road No. 1, Udhana Station Rd, Udhna Udhyog Nagar, Udhana, Surat • 97265 19259 • 10:30 AM to 8:30 PM'
-      }
-    ];
-
     const GRID_SIZE = 9;
     const DIRECTIONS = [
       [0, 1], [1, 0], [1, 1], [-1, 1],
@@ -767,7 +784,7 @@
       timerHandle: null,
       hintsUsed: 0,
       authMode: 'register',
-      promoImages: (cachedImages && cachedImages.length) ? cachedImages : DEFAULT_POPUP_IMAGES,
+      promoImages: Array.isArray(cachedImages) ? cachedImages : [],
       promoIndex: Number(localStorage.getItem('baaamboos_promo_index') || '0'),
       liveWordBank: cachedWords || {
         en: FALLBACK_WORD_BANKS.en.words,
@@ -811,7 +828,7 @@
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.remove('show'), 3400);
+      t._timer = setTimeout(() => t.classList.remove('show'), 3600);
     }
 
     function getSpeedTier(seconds, hintsUsed = 0) {
@@ -833,22 +850,34 @@
 
     /* Post-Solve Rotating Drive Image Popup */
     function openPostSolvePopup(speedResult, earnedPts) {
-      const images = (state.promoImages && state.promoImages.length) ? state.promoImages : DEFAULT_POPUP_IMAGES;
-      const idx = state.promoIndex % images.length;
-      const currentImg = images[idx];
-
-      state.promoIndex = (idx + 1) % images.length;
-      localStorage.setItem('baaamboos_promo_index', String(state.promoIndex));
-
       document.getElementById('solveModalHeading').textContent = `${speedResult.icon} Solved in ${state.seconds}s (${speedResult.tier} Tier)!`;
       document.getElementById('solveModalSummary').textContent = `You earned +${earnedPts} points this round!`;
 
+      const frameEl = document.getElementById('rewardImgFrame');
       const imgEl = document.getElementById('rewardPopupImg');
-      imgEl.src = currentImg.imageUrl;
-      imgEl.alt = currentImg.name || 'Baaamboos Spotlight';
+      const captionEl = document.getElementById('rewardPopupCaption');
 
-      document.getElementById('rewardPopupCaption').textContent =
-        currentImg.caption || `${currentImg.name || STORE_DETAILS.outlet} • ${STORE_DETAILS.address} • ${STORE_DETAILS.phone}`;
+      if (state.promoImages && state.promoImages.length > 0) {
+        const idx = state.promoIndex % state.promoImages.length;
+        const currentImg = state.promoImages[idx];
+        state.promoIndex = (idx + 1) % state.promoImages.length;
+        localStorage.setItem('baaamboos_promo_index', String(state.promoIndex));
+
+        frameEl.classList.remove('hidden');
+        imgEl.onerror = function() {
+          if (currentImg.fallbackUrl && imgEl.src !== currentImg.fallbackUrl) {
+            imgEl.src = currentImg.fallbackUrl;
+          } else {
+            frameEl.classList.add('hidden');
+          }
+        };
+        imgEl.src = currentImg.imageUrl;
+        imgEl.alt = currentImg.name || 'Baaamboos Collection';
+        captionEl.textContent = `${currentImg.name} • ${STORE_DETAILS.outlet}, ${STORE_DETAILS.address} • ${STORE_DETAILS.phone}`;
+      } else {
+        frameEl.classList.add('hidden');
+        captionEl.textContent = `${STORE_DETAILS.outlet} • ${STORE_DETAILS.address} • ${STORE_DETAILS.phone} • ${STORE_DETAILS.timing}`;
+      }
 
       document.getElementById('solveRewardModal').classList.add('open');
     }
@@ -883,7 +912,11 @@
         } catch (_) {
           throw new Error('Server returned non-JSON. Redeploy Apps Script as a New Version.');
         }
-        if (data.error) throw new Error(data.error);
+        if (data.error) {
+          const err = new Error(data.error);
+          err.alreadyRegistered = Boolean(data.alreadyRegistered);
+          throw err;
+        }
         return data;
       }
       return localFallbackBackend(payload);
@@ -902,18 +935,20 @@
           state.wordSource = 'Live Question Bank';
           document.getElementById('bankSourceTag').textContent = `(${state.wordSource})`;
         }
-        if (res && Array.isArray(res.promoImages) && res.promoImages.length > 0) {
+        if (res && Array.isArray(res.promoImages)) {
           state.promoImages = res.promoImages;
           localStorage.setItem('baaamboos_promo_images', JSON.stringify(state.promoImages));
         }
-        if (showNotification) showToast('Words & Drive images refreshed!');
+        if (showNotification) {
+          showToast(`Synced! Loaded ${state.promoImages.length} Drive images & latest words.`);
+        }
       } catch (err) {
         if (showNotification) showToast(`Sync note: ${err.message}`);
       }
     }
 
     function localFallbackBackend(payload) {
-      const db = JSON.parse(localStorage.getItem('baaamboos_local_db') || '{"players":{},"ledger":[]}');
+      const db = JSON.parse(localStorage.getItem('baaamboos_local_db') || '{"players":{},"ledger":[],"history":[]}');
       const weekId = getWeekId();
 
       function computeLocalWallet(mobile) {
@@ -938,7 +973,11 @@
 
       if (payload.action === 'register') {
         const mobile = String(payload.mobile || '').replace(/\D/g, '').slice(-10);
-        if (db.players[mobile]) throw new Error('Mobile already registered. Please log in.');
+        if (db.players[mobile]) {
+          const err = new Error('You are already registered! Please log in with your mobile number and password.');
+          err.alreadyRegistered = true;
+          throw err;
+        }
         const code = (payload.name || 'BAM').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 3).padEnd(3, 'X') + mobile.slice(-4) + Math.floor(10 + Math.random() * 89);
         db.players[mobile] = {
           name: payload.name.trim(),
@@ -961,8 +1000,21 @@
       if (payload.action === 'login') {
         const mobile = String(payload.mobile || '').replace(/\D/g, '').slice(-10);
         const p = db.players[mobile];
-        if (!p || p.password !== payload.password) throw new Error('Invalid mobile number or password.');
+        if (!p) throw new Error('Mobile number not registered. Please sign up first.');
+        if (p.password !== payload.password) throw new Error('Incorrect password. Use Forgot Password if needed.');
         return { player: p, wallet: computeLocalWallet(mobile) };
+      }
+
+      if (payload.action === 'reset_password') {
+        const mobile = String(payload.mobile || '').replace(/\D/g, '').slice(-10);
+        const p = db.players[mobile];
+        if (!p) throw new Error('Mobile number not found.');
+        if (p.name.trim().toLowerCase() !== String(payload.name || '').trim().toLowerCase()) {
+          throw new Error('Name does not match our registration record.');
+        }
+        p.password = payload.newPassword;
+        localStorage.setItem('baaamboos_local_db', JSON.stringify(db));
+        return { player: p, wallet: computeLocalWallet(mobile), message: 'Password updated!' };
       }
 
       if (payload.action === 'complete_game') {
@@ -1155,6 +1207,8 @@
 
     async function recordCompletedPuzzle(speedResult) {
       let earned = speedResult.total;
+      const wordsSolvedStr = Array.from(state.foundWords).join(', ');
+
       if (!state.session) {
         state.wallet.gameplayPoints += earned;
         state.wallet.totalPoints += earned;
@@ -1169,6 +1223,8 @@
           mobile: state.session.player.mobile,
           password: state.session.password,
           roundId: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          language: state.lang,
+          wordsSolved: wordsSolvedStr,
           seconds: state.seconds,
           hintsUsed: state.hintsUsed,
           points: earned
@@ -1220,7 +1276,7 @@
     }
 
     /* =====================================================================
-       UI SYNC, AUTHENTICATION, REFERRAL QR & REDEMPTION PASS
+       UI SYNC, AUTHENTICATION, FORGOT PASSWORD & REDEMPTION PASS
        ===================================================================== */
     function syncWalletUI() {
       const w = state.wallet;
@@ -1369,16 +1425,47 @@
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
     });
 
-    /* Auth Modal Controls */
-    function openAuthModal(mode = 'register') {
+    /* Auth Modal Controls (Sign Up / Login / Forgot Password) */
+    function showAuthAlert(message) {
+      const errEl = document.getElementById('authErrorMsg');
+      if (!message) {
+        errEl.textContent = '';
+        errEl.classList.add('hidden');
+      } else {
+        errEl.textContent = message;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function openAuthModal(mode = 'register', presetAlert = '') {
       state.authMode = mode;
-      document.getElementById('authErrorMsg').textContent = '';
+      showAuthAlert(presetAlert);
+
       const isReg = mode === 'register';
-      document.getElementById('nameFieldWrap').classList.toggle('hidden', !isReg);
+      const isLogin = mode === 'login';
+      const isReset = mode === 'reset_password';
+
+      document.getElementById('authModalTitle').textContent =
+        isReset ? 'Reset Password' : (isLogin ? 'Returning Player Login' : 'New Player Sign Up');
+
+      document.getElementById('nameFieldWrap').classList.toggle('hidden', isLogin);
+      document.getElementById('authNameLabel').textContent = isReset
+        ? 'Registered Full Name (for verification)'
+        : 'Full Name';
+
       document.getElementById('refFieldWrap').classList.toggle('hidden', !isReg);
+      document.getElementById('forgotWrap').classList.toggle('hidden', !isLogin);
+
+      document.getElementById('authPasswordLabel').textContent = isReset
+        ? 'New Password (min 4 chars)'
+        : 'Password';
+
       document.getElementById('switchRegisterTab').className = isReg ? 'btn-primary btn-sm' : 'btn-outline btn-sm';
-      document.getElementById('switchLoginTab').className = !isReg ? 'btn-primary btn-sm' : 'btn-outline btn-sm';
-      document.getElementById('authSubmitBtn').textContent = isReg ? 'Create Account & Start Playing' : 'Log In to Wallet';
+      document.getElementById('switchLoginTab').className = (isLogin || isReset) ? 'btn-primary btn-sm' : 'btn-outline btn-sm';
+
+      document.getElementById('authSubmitBtn').textContent =
+        isReset ? 'Update Password & Log In' : (isLogin ? 'Log In to Wallet' : 'Create Account & Start Playing');
+
       document.getElementById('authModal').classList.add('open');
     }
 
@@ -1386,6 +1473,9 @@
     document.getElementById('closeAuthModal').addEventListener('click', () => document.getElementById('authModal').classList.remove('open'));
     document.getElementById('switchRegisterTab').addEventListener('click', () => openAuthModal('register'));
     document.getElementById('switchLoginTab').addEventListener('click', () => openAuthModal('login'));
+    document.getElementById('forgotPasswordBtn').addEventListener('click', () => {
+      openAuthModal('reset_password', 'Enter your registered 10-digit mobile number, registered name, and a new password.');
+    });
 
     document.getElementById('logoutBtn').addEventListener('click', () => {
       state.session = null;
@@ -1397,8 +1487,7 @@
 
     document.getElementById('authForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const errEl = document.getElementById('authErrorMsg');
-      errEl.textContent = '';
+      showAuthAlert('');
 
       const name = document.getElementById('authName').value.trim();
       const mobile = document.getElementById('authMobile').value.trim();
@@ -1410,6 +1499,22 @@
       submitBtn.textContent = 'Connecting...';
 
       try {
+        if (state.authMode === 'reset_password') {
+          const res = await callBackend({
+            action: 'reset_password',
+            name,
+            mobile,
+            newPassword: password
+          });
+          state.session = { player: res.player, password };
+          state.wallet = res.wallet;
+          localStorage.setItem('baaamboos_session', JSON.stringify(state.session));
+          document.getElementById('authModal').classList.remove('open');
+          syncWalletUI();
+          showToast(res.message || `Password updated! Welcome back, ${res.player.name}!`);
+          return;
+        }
+
         const res = await callBackend({
           action: state.authMode,
           name,
@@ -1424,7 +1529,13 @@
         syncWalletUI();
         showToast(`Welcome, ${res.player.name}!`);
       } catch (err) {
-        errEl.textContent = err.message;
+        if (err.alreadyRegistered) {
+          document.getElementById('authPassword').value = '';
+          openAuthModal('login', err.message);
+          showToast('You are already registered — please log in.');
+        } else {
+          showAuthAlert(err.message);
+        }
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = oldLabel;
