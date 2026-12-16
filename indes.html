@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Baaamboos Games — Play & Win Up to 100% Weekly Points</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f8f5;
+      --surface: #ffffff;
+      --surface-soft: #eef4ec;
+      --primary: #14532d;
+      --primary-light: #166534;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #d1ddd0;
+      --success: #15803d;
+      --danger: #b91c1c;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(17, 24, 39, 0.08);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .app-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 14px 40px;
+    }
+
+    /* Header & Brand */
+    .topbar {
+      background: linear-gradient(135deg, var(--primary) 0%, #0f3d21 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      color: #dcfce7;
+      margin: 2px 0 0;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-badge {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    /* Buttons & Inputs */
+    button, .btn {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid var(--border);
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+
+    input, select, textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.92rem;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px 0 6px;
+    }
+    .nav-tab {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1.5px solid var(--border);
+      white-space: nowrap;
+    }
+    .nav-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-top: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    /* Speed Hook Banner */
+    .speed-hook-bar {
+      background: linear-gradient(90deg, #fef3c7 0%, #fde68a 100%);
+      border: 1.5px solid #f59e0b;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .speed-hook-title {
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #92400e;
+    }
+    .speed-hook-sub {
+      font-size: 0.78rem;
+      color: #78350f;
+    }
+    .speed-live-pill {
+      background: #14532d;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Wallet & Weekly Progress */
+    .wallet-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .stat-box {
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-label { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .stat-val { font-size: 1.2rem; font-weight: 800; color: var(--primary); margin-top: 2px; }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 4px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Word Search Board */
+    .game-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .lang-group {
+      display: flex;
+      gap: 6px;
+    }
+    .lang-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .puzzle-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 720px) {
+      .puzzle-layout {
+        grid-template-columns: minmax(320px, 430px) 1fr;
+        align-items: start;
+      }
+    }
+
+    .ws-grid {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 4px;
+      background: var(--surface-soft);
+      padding: 8px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      touch-action: none;
+      user-select: none;
+      aspect-ratio: 1 / 1;
+    }
+
+    .ws-cell {
+      background: #fff;
+      border: 1px solid #dce5db;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: clamp(0.92rem, 3.6vw, 1.18rem);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .ws-cell.selecting {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #92400e;
+    }
+    .ws-cell.found {
+      background: #bbf7d0;
+      border-color: var(--success);
+      color: #14532d;
+    }
+    .ws-cell.hinted {
+      outline: 2.5px dashed var(--accent);
+    }
+
+    .word-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .word-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    .word-chip.done {
+      background: #dcfce7;
+      border-color: var(--success);
+      color: var(--success);
+      text-decoration: line-through;
+    }
+
+    /* Redemption Pass */
+    .pass-box {
+      border: 2px dashed var(--primary);
+      background: #f0fdf4;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 10px;
+    }
+    .pass-code {
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--primary);
+      background: #fff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: inline-block;
+      margin: 6px 0;
+    }
+
+    /* Store Footer */
+    .store-footer {
+      margin-top: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .store-footer strong { color: var(--text); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: var(--radius);
+      max-width: 440px;
+      width: 100%;
+      padding: 18px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.22);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .field { margin-bottom: 10px; }
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      z-index: 60;
+      display: none;
+    }
+    .toast.show { display: block; }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Brand Bar -->
+    <header class="topbar">
+      <div class="brand-wrap">
+        <svg width="42" height="42" viewBox="0 0 48 48" fill="none" aria-label="Baaamboos Logo">
+          <rect width="48" height="48" rx="12" fill="#FEF3C7"/>
+          <path d="M16 38V10M24 38V8M32 38V12" stroke="#14532D" stroke-width="4" stroke-linecap="round"/>
+          <path d="M16 20C12 19 10 16 10 13C13 13 15 15 16 18M24 16C28 15 30 12 30 9C27 9 25 11 24 14M32 24C36 23 38 20 38 17C35 17 33 19 32 22" fill="#16A34A"/>
+        </svg>
+        <div>
+          <h1 class="brand-title">Baaamboos Games <span style="font-size:0.75rem;font-weight:600;opacity:0.9;">@baaamboos</span></h1>
+          <p class="brand-sub">Play &amp; Win up to 100% of accumulated points in a week</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <span class="pill-badge" id="weekBadge">Week --</span>
+        <span class="pill-badge" id="userBadge">Guest Player</span>
+        <button class="btn-ghost btn-sm" id="openAuthBtn">Login / Sign Up</button>
+        <button class="btn-ghost btn-sm hidden" id="logoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav-tabs" aria-label="Main Sections">
+      <button class="nav-tab active" data-tab="play">Word Search Puzzle</button>
+      <button class="nav-tab" data-tab="wallet">Weekly Wallet &amp; Redeem</button>
+      <button class="nav-tab" data-tab="referral">Refer &amp; Earn Points</button>
+      <button class="nav-tab" data-tab="admin">Settings &amp; Rules</button>
+    </nav>
+
+    <!-- TAB 1: WORD SEARCH PUZZLE -->
+    <section id="tab-play" class="tab-panel">
+      <div class="card">
+        <!-- Speed Challenge Hook Banner -->
+        <div class="speed-hook-bar">
+          <div>
+            <div class="speed-hook-title">⚡ Beat the Clock for Double Points!</div>
+            <div class="speed-hook-sub">Solve in &le;30s = <strong>200 pts</strong> &bull; &le;60s = <strong>160 pts</strong> &bull; &le;90s = <strong>130 pts</strong></div>
+          </div>
+          <div class="speed-live-pill" id="liveSpeedBadge">⚡ Lightning Tier: 200 pts</div>
+        </div>
+
+        <div class="game-toolbar">
+          <div class="lang-group">
+            <button class="btn-outline btn-sm lang-btn active" data-lang="en">English</button>
+            <button class="btn-outline btn-sm lang-btn" data-lang="hi">हिन्दी (Hindi)</button>
+            <button class="btn-outline btn-sm lang-btn" data-lang="sa">संस्कृतम् (Sanskrit)</button>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span class="pill-badge" style="background:var(--surface-soft);color:var(--primary);border-color:var(--border);" id="timerDisplay">00:00</span>
+            <button class="btn-outline btn-sm" id="hintBtn">Hint (-10 pts)</button>
+            <button class="btn-primary btn-sm" id="newPuzzleBtn">New Puzzle</button>
+          </div>
+        </div>
+
+        <div class="puzzle-layout">
+          <div>
+            <div class="ws-grid" id="wsGrid" aria-label="Word Search Grid"></div>
+            <p class="muted" style="margin:8px 0 0;">Swipe/drag across letters horizontally, vertically, or diagonally. <span id="bankSourceTag"></span></p>
+          </div>
+
+          <div>
+            <div class="card-title">
+              <span>Find These Words (<span id="foundCount">0</span>/<span id="totalWordsCount">0</span>)</span>
+              <span style="font-size:0.82rem;color:var(--accent);" id="roundPtsPreview">Win up to 200 pts</span>
+            </div>
+            <div class="word-chips" id="wordList"></div>
+
+            <div class="wallet-stats" style="margin-top:16px;">
+              <div class="stat-box">
+                <div class="stat-label">Gameplay Pts</div>
+                <div class="stat-val" id="miniGamePts">0</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Referral Pts</div>
+                <div class="stat-val" id="miniRefPts">0</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Weekly Total</div>
+                <div class="stat-val" id="miniTotalPts">0</div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+              <button class="btn-accent" id="quickRedeemNav">Claim Weekly Reward Pass</button>
+              <button class="btn-outline" id="quickShareBtn">Share &amp; Earn +75 Pts</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: WEEKLY WALLET & 100% REDEMPTION -->
+    <section id="tab-wallet" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>Weekly Points Wallet (<span id="walletWeekLabel">--</span>)</span>
+          <span style="font-size:0.8rem;color:var(--success);">Up to 100% Weekly Redemption</span>
+        </div>
+
+        <div class="wallet-stats">
+          <div class="stat-box">
+            <div class="stat-label">Gameplay Points</div>
+            <div class="stat-val" id="walletGamePts">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Referral Bonus</div>
+            <div class="stat-val" id="walletRefPts">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">100% Eligible Pool</div>
+            <div class="stat-val" id="walletTotalPts">0</div>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="weeklyProgressFill"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--muted);">
+          <span id="weeklyProgressText">0 / 500 pts weekly target</span>
+          <span id="weekCountdown">Resets Sunday 11:59 PM</span>
+        </div>
+
+        <div style="margin-top:14px;">
+          <button class="btn-primary" id="claimPassBtn">Generate Weekly Redemption Pass (100% Points)</button>
+        </div>
+
+        <div id="redemptionPassContainer" class="hidden"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: REFERRAL CODE & BONUS POINTS -->
+    <section id="tab-referral" class="tab-panel hidden">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Your Baaamboos Referral Code</div>
+          <p class="muted">Share your referral code or link. Your friend gets <strong>+50 bonus points</strong> on sign-up, and you earn <strong>+75 bonus points</strong> (up to 300 referral pts/week).</p>
+
+          <div class="pass-box" style="text-align:center;">
+            <div class="stat-label">YOUR REFERRAL CODE</div>
+            <div class="pass-code" id="myReferralCode">LOGIN-FIRST</div>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px;">
+              <button class="btn-outline btn-sm" id="copyRefCodeBtn">Copy Code</button>
+              <button class="btn-outline btn-sm" id="copyRefLinkBtn">Copy Link</button>
+              <button class="btn-accent btn-sm" id="whatsappRefBtn">Share on WhatsApp</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">In-Store &amp; Print QR Share</div>
+          <p class="muted">Scan to open <strong>Baaamboos Games</strong> with your referral code pre-filled.</p>
+          <div id="qrBox" style="display:flex;justify-content:center;padding:10px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SETTINGS, CLOUD SYNC & RULES -->
+    <section id="tab-admin" class="tab-panel hidden">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Centralized Storage Connection</div>
+          <p class="muted">Connect your private backend URL so player logins, question bank words, points, referrals, and redemptions sync centrally.</p>
+
+          <div class="field">
+            <label for="storageModeSelect">Storage Mode</label>
+            <select id="storageModeSelect">
+              <option value="cloud">Centralized Server (Live Sync)</option>
+              <option value="local">Offline / Device Demo Mode</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="apiUrlInput">Backend Endpoint URL</label>
+            <input type="url" id="apiUrlInput" />
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-primary btn-sm" id="saveSyncSettingsBtn">Save Connection</button>
+            <button class="btn-outline btn-sm" id="refreshWordsBtn">Reload Words from Server</button>
+            <button class="btn-outline btn-sm" id="exportCsvBtn">Export Summary CSV</button>
+          </div>
+          <p id="syncStatusText" class="muted" style="margin-top:8px;"></p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Speed Scoring &amp; Weekly Rules</div>
+          <ul style="padding-left:18px;margin:6px 0;font-size:0.88rem;color:var(--muted);">
+            <li><strong>Solve Faster, Earn Higher:</strong> &le;30s = <strong>200 pts</strong>, 31–60s = <strong>160 pts</strong>, 61–90s = <strong>130 pts</strong>, &gt;90s = <strong>110 pts</strong> (each hint deducts 10 pts).</li>
+            <li>Solve Word Search puzzles in <strong>English, Hindi, or Sanskrit</strong> loaded live from your central word bank.</li>
+            <li>Invite friends with your referral code to stack bonus points into your weekly pool.</li>
+            <li>Claim up to <strong>100% of your accumulated weekly points</strong> before Sunday night and present your pass at our Surat outlet.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Store & Brand Identity Footer -->
+    <footer class="store-footer">
+      <strong>Baaamboos — The Family Factory Outlet (@baaamboos)</strong><br />
+      Address: Road No. 1, Udhana Station Rd, Udhna Udhyog Nagar, Udhana, Surat, Gujarat 394210<br />
+      Phone: <strong>97265 19259</strong> &bull; Store Timing: <strong>10:30 AM to 8:30 PM</strong> (Monday to Sunday)
+    </footer>
+  </div>
+
+  <!-- Login / Sign Up Modal -->
+  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="card-title">
+        <span id="authModalTitle">Player Login / Sign Up</span>
+        <button class="btn-outline btn-sm" id="closeAuthModal">✕</button>
+      </div>
+
+      <div style="display:flex;gap:6px;margin-bottom:12px;">
+        <button class="btn-primary btn-sm" id="switchRegisterTab" style="flex:1;">New Player Sign Up</button>
+        <button class="btn-outline btn-sm" id="switchLoginTab" style="flex:1;">Returning Login</button>
+      </div>
+
+      <form id="authForm">
+        <div class="field" id="nameFieldWrap">
+          <label for="authName">Full Name</label>
+          <input type="text" id="authName" placeholder="Enter your name" />
+        </div>
+
+        <div class="field">
+          <label for="authMobile">Mobile Number (10 digits)</label>
+          <input type="tel" id="authMobile" placeholder="e.g. 9876543210" maxlength="10" required />
+        </div>
+
+        <div class="field">
+          <label for="authPassword">Password</label>
+          <input type="password" id="authPassword" placeholder="Enter password (min 4 chars)" required />
+        </div>
+
+        <div class="field" id="refFieldWrap">
+          <label for="authRefCode">Friend's Referral Code (Optional — +50 Bonus Pts)</label>
+          <input type="text" id="authRefCode" placeholder="e.g. BAM123456" style="text-transform:uppercase;" />
+        </div>
+
+        <p id="authErrorMsg" style="color:var(--danger);font-size:0.82rem;font-weight:700;margin:6px 0;"></p>
+        <button type="submit" class="btn-accent" style="width:100%;" id="authSubmitBtn">Create Account &amp; Start Playing</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* =====================================================================
+       BAAAMBOOS GAMES — DYNAMIC WORD BANK + SPEED-BONUS ENGINE
+       ===================================================================== */
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwm06-dl0X68E04dri-JT_pwHyqkTy131cTh_8tCYTbvFD1BwgR0jNNLvLTFCHVixY/exec';
+
+    const STORE_DETAILS = {
+      brand: 'Baaamboos',
+      handle: '@baaamboos',
+      outlet: 'Baaamboos — The Family Factory Outlet',
+      address: 'Road No. 1, Udhana Station Rd, Udhna Udhyog Nagar, Udhana, Surat, Gujarat 394210',
+      phone: '97265 19259',
+      timing: '10:30 AM to 8:30 PM (Monday to Sunday)'
+    };
+
+    const FALLBACK_WORD_BANKS = {
+      en: {
+        label: 'English',
+        fillers: ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','R','S','T','U','V','W','Y'],
+        words: ['SHIRT', 'COTTON', 'LINEN', 'KURTA', 'DENIM', 'SURAT', 'FAMILY', 'STYLE', 'FABRIC', 'OXFORD']
+      },
+      hi: {
+        label: 'हिन्दी',
+        fillers: ['क','ख','ग','घ','च','ज','ट','ड','त','द','न','प','ब','भ','म','य','र','ल','व','श','स','ह'],
+        words: ['कुर्ता', 'कपड़ा', 'सूरत', 'परिवार', 'कपास', 'फैशन', 'शर्ट', 'उत्सव']
+      },
+      sa: {
+        label: 'संस्कृतम्',
+        fillers: ['अ','आ','इ','उ','क','ग','च','ज','त','द','न','प','ब','भ','म','य','र','ल','व','श','स','ह'],
+        words: ['वस्त्रम्', 'उत्सवः', 'कुटुम्बम्', 'आनन्दः', 'क्रीडा', 'विजयः', 'सौन्दर्यम्', 'मित्रम्']
+      }
+    };
+
+    const GRID_SIZE = 9;
+    const DIRECTIONS = [
+      [0, 1], [1, 0], [1, 1], [-1, 1],
+      [0, -1], [-1, 0], [-1, -1], [1, -1]
+    ];
+
+    const savedCfg = JSON.parse(localStorage.getItem('baaamboos_config') || '{}');
+    const cachedWords = JSON.parse(localStorage.getItem('baaamboos_word_bank') || 'null');
+
+    const state = {
+      lang: 'en',
+      grid: [],
+      placedWords: [],
+      foundWords: new Set(),
+      selecting: false,
+      startCell: null,
+      activeCells: [],
+      seconds: 0,
+      timerHandle: null,
+      hintsUsed: 0,
+      authMode: 'register',
+      liveWordBank: cachedWords || {
+        en: FALLBACK_WORD_BANKS.en.words,
+        hi: FALLBACK_WORD_BANKS.hi.words,
+        sa: FALLBACK_WORD_BANKS.sa.words
+      },
+      wordSource: cachedWords ? 'Live Bank' : 'Default Bank',
+      session: JSON.parse(localStorage.getItem('baaamboos_session') || 'null'),
+      config: {
+        mode: savedCfg.mode || 'cloud',
+        apiUrl: (savedCfg.apiUrl && savedCfg.apiUrl.trim()) ? savedCfg.apiUrl.trim() : DEFAULT_API_URL
+      },
+      wallet: {
+        weekId: getWeekId(),
+        gameplayPoints: 0,
+        referralPoints: 0,
+        totalPoints: 0,
+        redemption: null
+      }
+    };
+
+    function splitGraphemes(str) {
+      if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+        const seg = new Intl.Segmenter('hi', { granularity: 'grapheme' });
+        return Array.from(seg.segment(str), s => s.segment);
+      }
+      return Array.from(str.matchAll(/\P{M}\p{M}*/gu), m => m[0]);
+    }
+
+    function getWeekId(date = new Date()) {
+      const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 3400);
+    }
+
+    /* Speed Bonus Calculation & Live Hook Indicator */
+    function getSpeedTier(seconds, hintsUsed = 0) {
+      let tier = 'Standard';
+      let icon = '🎯';
+      let speedBonus = 10;
+      if (seconds <= 30) { tier = 'Lightning'; icon = '⚡'; speedBonus = 100; }
+      else if (seconds <= 60) { tier = 'Fast'; icon = '🔥'; speedBonus = 60; }
+      else if (seconds <= 90) { tier = 'Quick'; icon = '🚀'; speedBonus = 30; }
+      const total = Math.max(25, 100 + speedBonus - hintsUsed * 10);
+      return { tier, icon, speedBonus, total };
+    }
+
+    function updateSpeedHookUI() {
+      const info = getSpeedTier(state.seconds, state.hintsUsed);
+      document.getElementById('liveSpeedBadge').textContent = `${info.icon} ${info.tier} Tier: ${info.total} pts`;
+      document.getElementById('roundPtsPreview').textContent = `Current pace: +${info.total} pts`;
+    }
+
+    /* =====================================================================
+       CENTRALIZED API / LOCAL FALLBACK ADAPTER
+       ===================================================================== */
+    async function callBackend(payload) {
+      const useCloud = state.config.mode === 'cloud' && state.config.apiUrl.trim().startsWith('http');
+      if (useCloud) {
+        const url = new URL(state.config.apiUrl.trim());
+        Object.entries(payload || {}).forEach(([k, v]) => {
+          if (v !== undefined && v !== null) url.searchParams.set(k, String(v));
+        });
+        const res = await fetch(url.toString(), { method: 'GET' });
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (_) {
+          throw new Error('Server returned non-JSON. Redeploy Apps Script as a New Version.');
+        }
+        if (data.error) throw new Error(data.error);
+        return data;
+      }
+      return localFallbackBackend(payload);
+    }
+
+    async function loadRemoteWordBank(showNotification = false) {
+      try {
+        const res = await callBackend({ action: 'get_words' });
+        if (res && res.wordBank) {
+          ['en', 'hi', 'sa'].forEach(lang => {
+            if (Array.isArray(res.wordBank[lang]) && res.wordBank[lang].length >= 3) {
+              state.liveWordBank[lang] = res.wordBank[lang];
+            }
+          });
+          localStorage.setItem('baaamboos_word_bank', JSON.stringify(state.liveWordBank));
+          state.wordSource = 'Live Question Bank';
+          document.getElementById('bankSourceTag').textContent = `(${state.wordSource})`;
+          if (showNotification) showToast('Word bank refreshed from server!');
+        }
+      } catch (err) {
+        if (showNotification) showToast(`Word sync note: ${err.message}`);
+      }
+    }
+
+    function localFallbackBackend(payload) {
+      const db = JSON.parse(localStorage.getItem('baaamboos_local_db') || '{"players":{},"ledger":[]}');
+      const weekId = getWeekId();
+
+      function computeLocalWallet(mobile) {
+        let gp = 0, rp = 0;
+        db.ledger.filter(x => x.mobile === mobile && x.weekId === weekId).forEach(x => {
+          if (x.type === 'gameplay') gp += x.points;
+          else rp += x.points;
+        });
+        const player = db.players[mobile];
+        return {
+          weekId,
+          gameplayPoints: gp,
+          referralPoints: rp,
+          totalPoints: gp + rp,
+          redemption: player?.redemption?.week_id === weekId ? player.redemption : null
+        };
+      }
+
+      if (payload.action === 'get_words') {
+        return { wordBank: state.liveWordBank };
+      }
+
+      if (payload.action === 'register') {
+        const mobile = String(payload.mobile || '').replace(/\D/g, '').slice(-10);
+        if (db.players[mobile]) throw new Error('Mobile already registered. Please log in.');
+        const code = (payload.name || 'BAM').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 3).padEnd(3, 'X') + mobile.slice(-4) + Math.floor(10 + Math.random() * 89);
+        db.players[mobile] = {
+          name: payload.name.trim(),
+          mobile,
+          password: payload.password,
+          referral_code: code,
+          redemption: null
+        };
+        if (payload.referralCode) {
+          const inviter = Object.values(db.players).find(p => p.referral_code === payload.referralCode.toUpperCase());
+          if (!inviter) throw new Error('Invalid referral code.');
+          if (inviter.mobile === mobile) throw new Error('Self-referral not allowed.');
+          db.ledger.push({ mobile, weekId, type: 'referral_referred', points: 50 });
+          db.ledger.push({ mobile: inviter.mobile, weekId, type: 'referral_referrer', points: 75 });
+        }
+        localStorage.setItem('baaamboos_local_db', JSON.stringify(db));
+        return { player: db.players[mobile], wallet: computeLocalWallet(mobile) };
+      }
+
+      if (payload.action === 'login') {
+        const mobile = String(payload.mobile || '').replace(/\D/g, '').slice(-10);
+        const p = db.players[mobile];
+        if (!p || p.password !== payload.password) throw new Error('Invalid mobile number or password.');
+        return { player: p, wallet: computeLocalWallet(mobile) };
+      }
+
+      if (payload.action === 'complete_game') {
+        const earned = getSpeedTier(payload.seconds, payload.hintsUsed).total;
+        db.ledger.push({ mobile: payload.mobile, weekId, type: 'gameplay', points: earned });
+        localStorage.setItem('baaamboos_local_db', JSON.stringify(db));
+        return { earned, wallet: computeLocalWallet(payload.mobile) };
+      }
+
+      if (payload.action === 'claim_redemption') {
+        const w = computeLocalWallet(payload.mobile);
+        if (w.totalPoints <= 0) throw new Error('Earn points first before claiming.');
+        const p = db.players[payload.mobile];
+        if (!w.redemption) {
+          p.redemption = {
+            code: `BMB-${weekId.replace('-', '')}-${Math.floor(1000 + Math.random() * 9000)}`,
+            name: p.name,
+            mobile: p.mobile,
+            week_id: weekId,
+            gameplay_points: w.gameplayPoints,
+            referral_points: w.referralPoints,
+            points_claimed: w.totalPoints,
+            status: 'issued'
+          };
+          localStorage.setItem('baaamboos_local_db', JSON.stringify(db));
+        }
+        return { redemption: p.redemption, wallet: computeLocalWallet(payload.mobile) };
+      }
+    }
+
+    /* =====================================================================
+       WORD SEARCH ENGINE (ENGLISH, HINDI & SANSKRIT)
+       ===================================================================== */
+    function initPuzzle() {
+      clearInterval(state.timerHandle);
+      state.seconds = 0;
+      state.hintsUsed = 0;
+      state.foundWords.clear();
+      state.placedWords = [];
+      updateTimerUI();
+      updateSpeedHookUI();
+
+      state.timerHandle = setInterval(() => {
+        state.seconds++;
+        updateTimerUI();
+        updateSpeedHookUI();
+      }, 1000);
+
+      const fillers = FALLBACK_WORD_BANKS[state.lang].fillers;
+      const wordPool = (state.liveWordBank[state.lang] && state.liveWordBank[state.lang].length)
+        ? state.liveWordBank[state.lang]
+        : FALLBACK_WORD_BANKS[state.lang].words;
+
+      const candidates = [...wordPool].sort(() => Math.random() - 0.5).slice(0, 6);
+      const grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
+
+      for (const word of candidates) {
+        const letters = splitGraphemes(word);
+        if (letters.length > GRID_SIZE) continue;
+        let placed = false;
+
+        for (let attempt = 0; attempt < 90 && !placed; attempt++) {
+          const [dr, dc] = DIRECTIONS[Math.floor(Math.random() * DIRECTIONS.length)];
+          const r0 = Math.floor(Math.random() * GRID_SIZE);
+          const c0 = Math.floor(Math.random() * GRID_SIZE);
+          const rEnd = r0 + dr * (letters.length - 1);
+          const cEnd = c0 + dc * (letters.length - 1);
+
+          if (rEnd < 0 || rEnd >= GRID_SIZE || cEnd < 0 || cEnd >= GRID_SIZE) continue;
+
+          let fits = true;
+          const coords = [];
+          for (let i = 0; i < letters.length; i++) {
+            const r = r0 + dr * i;
+            const c = c0 + dc * i;
+            if (grid[r][c] !== null && grid[r][c] !== letters[i]) {
+              fits = false;
+              break;
+            }
+            coords.push([r, c]);
+          }
+
+          if (fits) {
+            coords.forEach(([r, c], i) => { grid[r][c] = letters[i]; });
+            state.placedWords.push({ word, letters, coords });
+            placed = true;
+          }
+        }
+      }
+
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          if (grid[r][c] === null) {
+            grid[r][c] = fillers[Math.floor(Math.random() * fillers.length)];
+          }
+        }
+      }
+
+      state.grid = grid;
+      renderGrid();
+      renderWordList();
+    }
+
+    function renderGrid() {
+      const container = document.getElementById('wsGrid');
+      container.innerHTML = '';
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'ws-cell';
+          cell.dataset.r = r;
+          cell.dataset.c = c;
+          cell.textContent = state.grid[r][c];
+          container.appendChild(cell);
+        }
+      }
+      refreshFoundCells();
+    }
+
+    function renderWordList() {
+      const list = document.getElementById('wordList');
+      list.innerHTML = '';
+      state.placedWords.forEach(item => {
+        const chip = document.createElement('span');
+        chip.className = 'word-chip' + (state.foundWords.has(item.word) ? ' done' : '');
+        chip.textContent = item.word;
+        list.appendChild(chip);
+      });
+      document.getElementById('foundCount').textContent = state.foundWords.size;
+      document.getElementById('totalWordsCount').textContent = state.placedWords.length;
+    }
+
+    function getLineCells(r1, c1, r2, c2) {
+      const dr = r2 - r1;
+      const dc = c2 - c1;
+      const steps = Math.max(Math.abs(dr), Math.abs(dc));
+      if (steps === 0) return [[r1, c1]];
+      if (dr !== 0 && dc !== 0 && Math.abs(dr) !== Math.abs(dc)) return [[r1, c1]];
+      const stepR = dr === 0 ? 0 : dr / Math.abs(dr);
+      const stepC = dc === 0 ? 0 : dc / Math.abs(dc);
+      const line = [];
+      for (let i = 0; i <= steps; i++) {
+        line.push([r1 + stepR * i, c1 + stepC * i]);
+      }
+      return line;
+    }
+
+    function highlightSelection(cells) {
+      document.querySelectorAll('.ws-cell.selecting').forEach(el => el.classList.remove('selecting'));
+      cells.forEach(([r, c]) => {
+        const el = document.querySelector(`.ws-cell[data-r="${r}"][data-c="${c}"]`);
+        if (el) el.classList.add('selecting');
+      });
+    }
+
+    function refreshFoundCells() {
+      document.querySelectorAll('.ws-cell.found').forEach(el => el.classList.remove('found'));
+      state.placedWords.forEach(item => {
+        if (state.foundWords.has(item.word)) {
+          item.coords.forEach(([r, c]) => {
+            const el = document.querySelector(`.ws-cell[data-r="${r}"][data-c="${c}"]`);
+            if (el) el.classList.add('found');
+          });
+        }
+      });
+    }
+
+    async function checkSelection(cells) {
+      if (!cells || cells.length < 2) return;
+      const selectedStr = cells.map(([r, c]) => state.grid[r][c]).join('');
+      const reversedStr = cells.slice().reverse().map(([r, c]) => state.grid[r][c]).join('');
+
+      const match = state.placedWords.find(item =>
+        !state.foundWords.has(item.word) && (item.word === selectedStr || item.word === reversedStr)
+      );
+
+      if (match) {
+        state.foundWords.add(match.word);
+        refreshFoundCells();
+        renderWordList();
+        showToast(`Found: ${match.word}!`);
+
+        if (state.foundWords.size === state.placedWords.length) {
+          clearInterval(state.timerHandle);
+          const speedResult = getSpeedTier(state.seconds, state.hintsUsed);
+          await recordCompletedPuzzle(speedResult);
+        }
+      }
+    }
+
+    async function recordCompletedPuzzle(speedResult) {
+      const earned = speedResult.total;
+      if (!state.session) {
+        state.wallet.gameplayPoints += earned;
+        state.wallet.totalPoints += earned;
+        syncWalletUI();
+        showToast(`${speedResult.icon} Solved in ${state.seconds}s (${speedResult.tier} Tier)! +${earned} pts (Sign up to save)`);
+        return;
+      }
+
+      try {
+        const res = await callBackend({
+          action: 'complete_game',
+          mobile: state.session.player.mobile,
+          password: state.session.password,
+          roundId: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          seconds: state.seconds,
+          hintsUsed: state.hintsUsed,
+          points: earned
+        });
+        state.wallet = res.wallet;
+        syncWalletUI();
+        showToast(`${speedResult.icon} Solved in ${state.seconds}s (${speedResult.tier} Tier)! +${res.earned || earned} pts saved!`);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    /* Pointer & Touch Grid Controls */
+    const wsGridEl = document.getElementById('wsGrid');
+    wsGridEl.addEventListener('pointerdown', (e) => {
+      const cell = e.target.closest('.ws-cell');
+      if (!cell) return;
+      state.selecting = true;
+      state.startCell = [Number(cell.dataset.r), Number(cell.dataset.c)];
+      state.activeCells = [state.startCell];
+      highlightSelection(state.activeCells);
+    });
+
+    wsGridEl.addEventListener('pointermove', (e) => {
+      if (!state.selecting || !state.startCell) return;
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const cell = el && el.closest('.ws-cell');
+      if (!cell) return;
+      state.activeCells = getLineCells(
+        state.startCell[0], state.startCell[1],
+        Number(cell.dataset.r), Number(cell.dataset.c)
+      );
+      highlightSelection(state.activeCells);
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!state.selecting) return;
+      state.selecting = false;
+      checkSelection(state.activeCells);
+      highlightSelection([]);
+      state.activeCells = [];
+    });
+
+    function updateTimerUI() {
+      const m = String(Math.floor(state.seconds / 60)).padStart(2, '0');
+      const s = String(state.seconds % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+    }
+
+    /* =====================================================================
+       UI SYNC, AUTHENTICATION, REFERRAL QR & REDEMPTION PASS
+       ===================================================================== */
+    function syncWalletUI() {
+      const w = state.wallet;
+      const weekId = w.weekId || getWeekId();
+      document.getElementById('weekBadge').textContent = weekId;
+      document.getElementById('walletWeekLabel').textContent = weekId;
+
+      ['miniGamePts', 'walletGamePts'].forEach(id => document.getElementById(id).textContent = w.gameplayPoints || 0);
+      ['miniRefPts', 'walletRefPts'].forEach(id => document.getElementById(id).textContent = w.referralPoints || 0);
+      ['miniTotalPts', 'walletTotalPts'].forEach(id => document.getElementById(id).textContent = w.totalPoints || 0);
+
+      const pct = Math.min(100, Math.round(((w.totalPoints || 0) / 500) * 100));
+      document.getElementById('weeklyProgressFill').style.width = `${pct}%`;
+      document.getElementById('weeklyProgressText').textContent = `${w.totalPoints || 0} / 500 pts weekly milestone`;
+
+      if (state.session?.player) {
+        const p = state.session.player;
+        document.getElementById('userBadge').textContent = `${p.name} (${p.mobile})`;
+        document.getElementById('openAuthBtn').classList.add('hidden');
+        document.getElementById('logoutBtn').classList.remove('hidden');
+        document.getElementById('myReferralCode').textContent = p.referral_code;
+        renderReferralQR(p.referral_code);
+      } else {
+        document.getElementById('userBadge').textContent = 'Guest Player';
+        document.getElementById('openAuthBtn').classList.remove('hidden');
+        document.getElementById('logoutBtn').classList.add('hidden');
+        document.getElementById('myReferralCode').textContent = 'LOGIN-TO-GET-CODE';
+        renderReferralQR('');
+      }
+
+      if (w.redemption) renderRedemptionPass(w.redemption);
+      else document.getElementById('redemptionPassContainer').classList.add('hidden');
+    }
+
+    function renderRedemptionPass(r) {
+      const box = document.getElementById('redemptionPassContainer');
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="pass-box">
+          <div style="font-size:0.78rem;font-weight:800;color:var(--success);">OFFICIAL BAAAMBOOS WEEKLY REWARD PASS</div>
+          <div class="pass-code">${r.code}</div>
+          <div style="font-size:0.86rem;">
+            <strong>Player:</strong> ${r.name} (${r.mobile}) &bull; <strong>Week:</strong> ${r.week_id}<br/>
+            <strong>Claimed Pool (100%):</strong> ${r.points_claimed} pts (${r.gameplay_points} Gameplay + ${r.referral_points} Referral)<br/>
+            <strong>Redeem At:</strong> ${STORE_DETAILS.outlet}, ${STORE_DETAILS.address}<br/>
+            <strong>Contact &amp; Timing:</strong> ${STORE_DETAILS.phone} &bull; ${STORE_DETAILS.timing}
+          </div>
+        </div>
+      `;
+    }
+
+    function getShareUrl() {
+      const url = new URL(window.location.href.split('?')[0]);
+      if (state.session?.player?.referral_code) {
+        url.searchParams.set('ref', state.session.player.referral_code);
+      }
+      return url.toString();
+    }
+
+    function renderReferralQR(code) {
+      const qrBox = document.getElementById('qrBox');
+      const targetUrl = encodeURIComponent(getShareUrl());
+      qrBox.innerHTML = `
+        <div style="text-align:center;">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${targetUrl}" alt="Baaamboos Referral QR" style="border-radius:10px;border:1px solid var(--border);" />
+          <div class="muted" style="margin-top:6px;">${code ? 'Code: ' + code : 'Log in to personalize QR'}</div>
+        </div>
+      `;
+    }
+
+    /* Navigation Tabs */
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        btn.classList.add('active');
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.remove('hidden');
+      });
+    });
+
+    /* Language Switcher & Puzzle Actions */
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.lang = btn.dataset.lang;
+        initPuzzle();
+      });
+    });
+
+    document.getElementById('newPuzzleBtn').addEventListener('click', initPuzzle);
+
+    document.getElementById('hintBtn').addEventListener('click', () => {
+      const remaining = state.placedWords.find(w => !state.foundWords.has(w.word));
+      if (!remaining) return;
+      state.hintsUsed++;
+      updateSpeedHookUI();
+      const [r, c] = remaining.coords[0];
+      const cell = document.querySelector(`.ws-cell[data-r="${r}"][data-c="${c}"]`);
+      if (cell) cell.classList.add('hinted');
+      showToast(`Hint highlighted for "${remaining.word}" (-10 pts)`);
+    });
+
+    document.getElementById('quickRedeemNav').addEventListener('click', () => {
+      document.querySelector('.nav-tab[data-tab="wallet"]').click();
+    });
+    document.getElementById('quickShareBtn').addEventListener('click', () => {
+      document.querySelector('.nav-tab[data-tab="referral"]').click();
+    });
+
+    /* Claim Weekly Redemption Pass */
+    document.getElementById('claimPassBtn').addEventListener('click', async () => {
+      if (!state.session) {
+        openAuthModal('register');
+        return;
+      }
+      try {
+        const res = await callBackend({
+          action: 'claim_redemption',
+          mobile: state.session.player.mobile,
+          password: state.session.password
+        });
+        state.wallet = res.wallet;
+        syncWalletUI();
+        showToast('Weekly Redemption Pass generated!');
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    /* Referral Share Buttons */
+    document.getElementById('copyRefCodeBtn').addEventListener('click', () => {
+      if (!state.session) return openAuthModal('register');
+      navigator.clipboard?.writeText(state.session.player.referral_code);
+      showToast('Referral code copied!');
+    });
+
+    document.getElementById('copyRefLinkBtn').addEventListener('click', () => {
+      navigator.clipboard?.writeText(getShareUrl());
+      showToast('Referral link copied!');
+    });
+
+    document.getElementById('whatsappRefBtn').addEventListener('click', () => {
+      const code = state.session?.player?.referral_code || '';
+      const text = `Play Baaamboos Games & win up to 100% of weekly points! ${code ? 'Use my referral code ' + code + ' for +50 bonus points: ' : ''}${getShareUrl()} — Baaamboos Family Factory Outlet, Udhana, Surat (97265 19259)`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    });
+
+    /* Auth Modal Controls */
+    function openAuthModal(mode = 'register') {
+      state.authMode = mode;
+      document.getElementById('authErrorMsg').textContent = '';
+      const isReg = mode === 'register';
+      document.getElementById('nameFieldWrap').classList.toggle('hidden', !isReg);
+      document.getElementById('refFieldWrap').classList.toggle('hidden', !isReg);
+      document.getElementById('switchRegisterTab').className = isReg ? 'btn-primary btn-sm' : 'btn-outline btn-sm';
+      document.getElementById('switchLoginTab').className = !isReg ? 'btn-primary btn-sm' : 'btn-outline btn-sm';
+      document.getElementById('authSubmitBtn').textContent = isReg ? 'Create Account & Start Playing' : 'Log In to Wallet';
+      document.getElementById('authModal').classList.add('open');
+    }
+
+    document.getElementById('openAuthBtn').addEventListener('click', () => openAuthModal('register'));
+    document.getElementById('closeAuthModal').addEventListener('click', () => document.getElementById('authModal').classList.remove('open'));
+    document.getElementById('switchRegisterTab').addEventListener('click', () => openAuthModal('register'));
+    document.getElementById('switchLoginTab').addEventListener('click', () => openAuthModal('login'));
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      state.session = null;
+      localStorage.removeItem('baaamboos_session');
+      state.wallet = { weekId: getWeekId(), gameplayPoints: 0, referralPoints: 0, totalPoints: 0, redemption: null };
+      syncWalletUI();
+      showToast('Logged out.');
+    });
+
+    document.getElementById('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('authErrorMsg');
+      errEl.textContent = '';
+
+      const name = document.getElementById('authName').value.trim();
+      const mobile = document.getElementById('authMobile').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const referralCode = document.getElementById('authRefCode').value.trim().toUpperCase();
+      const submitBtn = document.getElementById('authSubmitBtn');
+      const oldLabel = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Connecting...';
+
+      try {
+        const res = await callBackend({
+          action: state.authMode,
+          name,
+          mobile,
+          password,
+          referralCode
+        });
+        state.session = { player: res.player, password };
+        state.wallet = res.wallet;
+        localStorage.setItem('baaamboos_session', JSON.stringify(state.session));
+        document.getElementById('authModal').classList.remove('open');
+        syncWalletUI();
+        showToast(`Welcome, ${res.player.name}!`);
+      } catch (err) {
+        errEl.textContent = err.message;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = oldLabel;
+      }
+    });
+
+    /* Settings & Word Bank Refresh */
+    document.getElementById('storageModeSelect').value = state.config.mode;
+    document.getElementById('apiUrlInput').value = state.config.apiUrl;
+
+    document.getElementById('saveSyncSettingsBtn').addEventListener('click', () => {
+      state.config.mode = document.getElementById('storageModeSelect').value;
+      state.config.apiUrl = document.getElementById('apiUrlInput').value.trim() || DEFAULT_API_URL;
+      localStorage.setItem('baaamboos_config', JSON.stringify(state.config));
+      showToast('Storage settings saved!');
+    });
+
+    document.getElementById('refreshWordsBtn').addEventListener('click', async () => {
+      await loadRemoteWordBank(true);
+      initPuzzle();
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const p = state.session?.player || { name: 'Guest', mobile: '', referral_code: '' };
+      const w = state.wallet;
+      const csv = [
+        'brand,week_id,name,mobile,referral_code,gameplay_points,referral_points,total_points,redemption_code',
+        `"Baaamboos","${w.weekId}","${p.name}","${p.mobile}","${p.referral_code}",${w.gameplayPoints},${w.referralPoints},${w.totalPoints},"${w.redemption?.code || ''}"`
+      ].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `baaamboos-games-${w.weekId}.csv`;
+      a.click();
+    });
+
+    /* Boot: Load central word bank first, then start puzzle & refresh wallet */
+    (async function boot() {
+      const urlRef = new URLSearchParams(window.location.search).get('ref');
+      if (urlRef) {
+        document.getElementById('authRefCode').value = urlRef.toUpperCase();
+      }
+      initPuzzle();
+      syncWalletUI();
+
+      await loadRemoteWordBank(false);
+      if (state.foundWords.size === 0) initPuzzle();
+
+      if (state.session) {
+        try {
+          const res = await callBackend({
+            action: 'login',
+            mobile: state.session.player.mobile,
+            password: state.session.password
+          });
+          state.session.player = res.player;
+          state.wallet = res.wallet;
+          syncWalletUI();
+        } catch (_) {}
+      }
+    })();
+  </script>
+</body>
+</html>
