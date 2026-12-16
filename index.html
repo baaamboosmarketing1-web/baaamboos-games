@@ -41,7 +41,6 @@
       padding: 12px 14px 40px;
     }
 
-    /* Header & Brand */
     .topbar {
       background: linear-gradient(135deg, var(--primary) 0%, #0f3d21 100%);
       color: #fff;
@@ -91,7 +90,6 @@
       border-radius: 999px;
     }
 
-    /* Buttons & Inputs */
     button, .btn {
       font-family: inherit;
       font-weight: 700;
@@ -143,7 +141,6 @@
       border-color: var(--primary);
     }
 
-    /* Navigation Tabs */
     .nav-tabs {
       display: flex;
       gap: 8px;
@@ -162,7 +159,6 @@
       border-color: var(--primary);
     }
 
-    /* Cards & Layout */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -188,7 +184,6 @@
       gap: 12px;
     }
 
-    /* Speed Hook Banner */
     .speed-hook-bar {
       background: linear-gradient(90deg, #fef3c7 0%, #fde68a 100%);
       border: 1.5px solid #f59e0b;
@@ -220,7 +215,6 @@
       white-space: nowrap;
     }
 
-    /* Wallet & Weekly Progress */
     .wallet-stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -251,7 +245,6 @@
       transition: width 0.3s ease;
     }
 
-    /* Word Search Board */
     .game-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -344,7 +337,6 @@
       text-decoration: line-through;
     }
 
-    /* Redemption Pass */
     .pass-box {
       border: 2px dashed var(--primary);
       background: #f0fdf4;
@@ -365,7 +357,6 @@
       margin: 6px 0;
     }
 
-    /* Store Footer */
     .store-footer {
       margin-top: 20px;
       background: var(--surface);
@@ -377,7 +368,6 @@
     }
     .store-footer strong { color: var(--text); }
 
-    /* Modal & Reward Popup */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -410,18 +400,10 @@
     }
     .reward-img-frame img {
       width: 100%;
-      max-height: 310px;
-      object-fit: contain;
+      max-height: 280px;
+      object-fit: cover;
       display: block;
       margin: 0 auto;
-    }
-    .reward-fallback-card {
-      background: linear-gradient(135deg, var(--primary) 0%, #0f3d21 100%);
-      color: #fff;
-      border-radius: 12px;
-      padding: 16px;
-      margin: 10px 0;
-      text-align: center;
     }
 
     .alert-banner {
@@ -467,7 +449,6 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Brand Bar -->
     <header class="topbar">
       <div class="brand-wrap">
         <svg width="42" height="42" viewBox="0 0 48 48" fill="none" aria-label="Baaamboos Logo">
@@ -483,13 +464,13 @@
 
       <div class="top-actions">
         <span class="pill-badge" id="weekBadge">Week --</span>
+        <span class="pill-badge" id="streakBadge">Streak: 0</span>
         <span class="pill-badge" id="userBadge">Guest Player</span>
         <button class="btn-ghost btn-sm" id="openAuthBtn">Login / Sign Up</button>
         <button class="btn-ghost btn-sm hidden" id="logoutBtn">Logout</button>
       </div>
     </header>
 
-    <!-- Navigation -->
     <nav class="nav-tabs" aria-label="Main Sections">
       <button class="nav-tab active" data-tab="play">Word Search Puzzle</button>
       <button class="nav-tab" data-tab="wallet">Weekly Wallet &amp; Redeem</button>
@@ -500,11 +481,10 @@
     <!-- TAB 1: WORD SEARCH PUZZLE -->
     <section id="tab-play" class="tab-panel">
       <div class="card">
-        <!-- Speed Challenge Hook Banner -->
         <div class="speed-hook-bar">
           <div>
-            <div class="speed-hook-title">⚡ Beat the Clock for Double Points!</div>
-            <div class="speed-hook-sub">Solve in &le;30s = <strong>200 pts</strong> &bull; &le;60s = <strong>160 pts</strong> &bull; &le;90s = <strong>130 pts</strong></div>
+            <div class="speed-hook-title">⚡ Beat the Clock + Streak Bonus!</div>
+            <div class="speed-hook-sub">&le;30s = <strong>200 pts</strong> &bull; &le;60s = <strong>160 pts</strong> &bull; &le;90s = <strong>130 pts</strong> + Streak Bonus</div>
           </div>
           <div class="speed-live-pill" id="liveSpeedBadge">⚡ Lightning Tier: 200 pts</div>
         </div>
@@ -646,17 +626,17 @@
         </div>
 
         <div class="card">
-          <div class="card-title">Speed Scoring &amp; Weekly Rules</div>
+          <div class="card-title">Speed Scoring, Streaks &amp; Weekly Rules</div>
           <ul style="padding-left:18px;margin:6px 0;font-size:0.88rem;color:var(--muted);">
             <li><strong>Solve Faster, Earn Higher:</strong> &le;30s = <strong>200 pts</strong>, 31–60s = <strong>160 pts</strong>, 61–90s = <strong>130 pts</strong>, &gt;90s = <strong>110 pts</strong> (each hint deducts 10 pts).</li>
-            <li>After every completed puzzle, a rotating image from your Google Drive folder pops up with a <strong>Next Puzzle</strong> link.</li>
-            <li>Claim up to <strong>100% of your accumulated weekly points</strong> before Sunday night and present your pass at our Surat outlet.</li>
+            <li><strong>Streak Bonus:</strong> Back-to-back puzzle solves award extra streak points.</li>
+            <li>After every completed puzzle, a rotating image pops up with a <strong>Next Puzzle</strong> link.</li>
+            <li>Claim up to <strong>100% of your accumulated weekly points</strong> before Sunday night at our Surat outlet.</li>
           </ul>
         </div>
       </div>
     </section>
 
-    <!-- Store & Brand Identity Footer -->
     <footer class="store-footer">
       <strong>Baaamboos — The Family Factory Outlet (@baaamboos)</strong><br />
       Address: Road No. 1, Udhana Station Rd, Udhna Udhyog Nagar, Udhana, Surat, Gujarat 394210<br />
@@ -676,11 +656,7 @@
         <img id="rewardPopupImg" src="" alt="Baaamboos Spotlight" />
       </div>
 
-      <div class="reward-fallback-card hidden" id="rewardFallbackCard">
-        <div style="font-size:1rem;font-weight:800;color:#fef3c7;" id="rewardCardTitle">Baaamboos (@baaamboos)</div>
-        <div style="font-size:0.84rem;margin-top:6px;" id="rewardCardSubtitle">Road No. 1, Udhana Station Rd, Udhna Udhyog Nagar, Udhana, Surat • 97265 19259 • 10:30 AM to 8:30 PM</div>
-      </div>
-
+      <div id="rewardPopupTitle" style="font-weight:800;font-size:0.95rem;color:var(--text);margin-top:4px;"></div>
       <div id="rewardPopupCaption" class="muted" style="margin-bottom:12px;"></div>
 
       <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
@@ -714,9 +690,14 @@
           <input type="tel" id="authMobile" placeholder="e.g. 9876543210" maxlength="10" required />
         </div>
 
+        <div class="field" id="verifyCodeWrap" class="hidden">
+          <label for="authVerifyCode">Registered Referral Code (Account Verification)</label>
+          <input type="text" id="authVerifyCode" placeholder="e.g. RAH321045" style="text-transform:uppercase;" />
+        </div>
+
         <div class="field">
-          <label for="authPassword" id="authPasswordLabel">Password</label>
-          <input type="password" id="authPassword" placeholder="Enter password (min 4 chars)" required />
+          <label for="authPassword" id="authPasswordLabel">Password (min 6 characters)</label>
+          <input type="password" id="authPassword" placeholder="Enter password (min 6 chars)" required />
         </div>
 
         <div class="field" id="refFieldWrap">
@@ -737,9 +718,6 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    /* =====================================================================
-       BAAAMBOOS GAMES — HARDCODED CLOUD CONFIG & ADMIN-GATED CSV EXPORT
-       ===================================================================== */
     const HARDCODED_STORAGE_MODE = 'cloud';
     const HARDCODED_API_URL = 'https://script.google.com/macros/s/AKfycbwm06-dl0X68E04dri-JT_pwHyqkTy131cTh_8tCYTbvFD1BwgR0jNNLvLTFCHVixY/exec';
     const ADMIN_MOBILE_IDS = ['9726519259'];
@@ -754,6 +732,37 @@
       phone: '97265 19259',
       timing: '10:30 AM to 8:30 PM (Monday to Sunday)'
     };
+
+    /* Built-in SVG promotional cards so a rotating visual is ALWAYS available */
+    function makePromoSvg(title, subtitle, accentHex) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
+        <rect width="600" height="360" rx="20" fill="#14532d"/>
+        <rect x="18" y="18" width="564" height="324" rx="14" fill="none" stroke="${accentHex}" stroke-width="3"/>
+        <text x="300" y="110" text-anchor="middle" fill="#fef3c7" font-family="sans-serif" font-size="30" font-weight="800">BAAAMBOOS (@baaamboos)</text>
+        <text x="300" y="165" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="26" font-weight="700">${title}</text>
+        <text x="300" y="215" text-anchor="middle" fill="#dcfce7" font-family="sans-serif" font-size="18">${subtitle}</text>
+        <text x="300" y="275" text-anchor="middle" fill="${accentHex}" font-family="sans-serif" font-size="17" font-weight="700">Udhana, Surat • 97265 19259 • 10:30 AM – 8:30 PM</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    const DEFAULT_POPUP_IMAGES = [
+      {
+        name: '21 Years of Factory Trust — Direct Menswear',
+        caption: 'Shirts, Kurta-Pyjama, Koti Co-Ord Sets & 3XL Fit at Surat Factory Outlet',
+        imageUrl: makePromoSvg('21+ Years Factory Trust', 'Direct-from-Manufacturer Menswear • Sizes up to 3XL', '#fbbf24')
+      },
+      {
+        name: 'Wedding & Festive Koti Kurta Collection',
+        caption: 'Fresh festive & wedding menswear styles ready at Udhana Station Rd, Surat',
+        imageUrl: makePromoSvg('Festive & Wedding Menswear', 'Kurta-Pyjama, Koti Sets, Oxford & Linen Shirts', '#34d399')
+      },
+      {
+        name: 'Weekly Points — Up to 100% Redemption',
+        caption: 'Solve faster for higher points & redeem your weekly pass in-store',
+        imageUrl: makePromoSvg('Win Up to 100% Weekly Points', 'Beat the Clock + Streak Bonus Every Week', '#f59e0b')
+      }
+    ];
 
     const FALLBACK_WORD_BANKS = {
       en: {
@@ -809,8 +818,9 @@
       seconds: 0,
       timerHandle: null,
       hintsUsed: 0,
+      streak: Number(localStorage.getItem('baaamboos_streak') || '0'),
       authMode: 'register',
-      promoImages: Array.isArray(cachedImages) ? cachedImages : [],
+      promoImages: (Array.isArray(cachedImages) && cachedImages.length > 0) ? cachedImages : DEFAULT_POPUP_IMAGES,
       promoIndex: Number(localStorage.getItem('baaamboos_promo_index') || '0'),
       liveWordBank: cachedWords || {
         en: FALLBACK_WORD_BANKS.en.words,
@@ -863,72 +873,73 @@
       t._timer = setTimeout(() => t.classList.remove('show'), 3600);
     }
 
-    function getSpeedTier(seconds, hintsUsed = 0) {
+    function getStreakBonus(nextStreak) {
+      if (nextStreak >= 3) return 60;
+      if (nextStreak === 2) return 25;
+      return 0;
+    }
+
+    function getSpeedTier(seconds, hintsUsed = 0, previewStreak = state.streak + 1) {
       let tier = 'Standard';
       let icon = '🎯';
       let speedBonus = 10;
       if (seconds <= 30) { tier = 'Lightning'; icon = '⚡'; speedBonus = 100; }
       else if (seconds <= 60) { tier = 'Fast'; icon = '🔥'; speedBonus = 60; }
       else if (seconds <= 90) { tier = 'Quick'; icon = '🚀'; speedBonus = 30; }
-      const total = Math.max(25, 100 + speedBonus - hintsUsed * 10);
-      return { tier, icon, speedBonus, total };
+      const streakBonus = getStreakBonus(previewStreak);
+      const total = Math.max(25, 100 + speedBonus + streakBonus - hintsUsed * 10);
+      return { tier, icon, speedBonus, streakBonus, total };
     }
 
     function updateSpeedHookUI() {
-      const info = getSpeedTier(state.seconds, state.hintsUsed);
+      const info = getSpeedTier(state.seconds, state.hintsUsed, state.streak + 1);
       document.getElementById('liveSpeedBadge').textContent = `${info.icon} ${info.tier} Tier: ${info.total} pts`;
       document.getElementById('roundPtsPreview').textContent = `Current pace: +${info.total} pts`;
+      document.getElementById('streakBadge').textContent = `Streak: ${state.streak}`;
     }
 
-    /* Post-Solve Rotating Drive Image Popup */
+    /* Post-Solve Rotating Image Popup + Next Puzzle Transition */
     function openPostSolvePopup(speedResult, earnedPts) {
       document.getElementById('solveModalHeading').textContent = `${speedResult.icon} Solved in ${state.seconds}s (${speedResult.tier} Tier)!`;
-      document.getElementById('solveModalSummary').textContent = `You earned +${earnedPts} points this round!`;
+      const streakNote = speedResult.streakBonus > 0 ? ` (includes +${speedResult.streakBonus} Streak Bonus!)` : '';
+      document.getElementById('solveModalSummary').textContent = `You earned +${earnedPts} points${streakNote}`;
 
-      const frameEl = document.getElementById('rewardImgFrame');
+      const pool = (state.promoImages && state.promoImages.length > 0) ? state.promoImages : DEFAULT_POPUP_IMAGES;
+      const idx = state.promoIndex % pool.length;
+      const currentImg = pool[idx];
+      state.promoIndex = (idx + 1) % pool.length;
+      localStorage.setItem('baaamboos_promo_index', String(state.promoIndex));
+
       const imgEl = document.getElementById('rewardPopupImg');
-      const fallbackCard = document.getElementById('rewardFallbackCard');
-      const captionEl = document.getElementById('rewardPopupCaption');
+      imgEl.onerror = function() {
+        const fallbackSlide = DEFAULT_POPUP_IMAGES[idx % DEFAULT_POPUP_IMAGES.length];
+        if (imgEl.src !== fallbackSlide.imageUrl) {
+          imgEl.src = fallbackSlide.imageUrl;
+        }
+      };
+      imgEl.src = currentImg.imageUrl || DEFAULT_POPUP_IMAGES[0].imageUrl;
+      imgEl.alt = currentImg.name || STORE_DETAILS.outlet;
 
-      frameEl.classList.add('hidden');
-      fallbackCard.classList.add('hidden');
-
-      if (state.promoImages && state.promoImages.length > 0) {
-        const idx = state.promoIndex % state.promoImages.length;
-        const currentImg = state.promoImages[idx];
-        state.promoIndex = (idx + 1) % state.promoImages.length;
-        localStorage.setItem('baaamboos_promo_index', String(state.promoIndex));
-
-        imgEl.onload = function() {
-          frameEl.classList.remove('hidden');
-          fallbackCard.classList.add('hidden');
-        };
-        imgEl.onerror = function() {
-          frameEl.classList.add('hidden');
-          fallbackCard.classList.remove('hidden');
-          document.getElementById('rewardCardTitle').textContent = currentImg.name || STORE_DETAILS.outlet;
-          document.getElementById('rewardCardSubtitle').textContent = `${STORE_DETAILS.address} • ${STORE_DETAILS.phone}`;
-        };
-
-        frameEl.classList.remove('hidden');
-        imgEl.src = currentImg.imageUrl;
-        imgEl.alt = currentImg.name || 'Baaamboos Collection';
-        captionEl.textContent = `${currentImg.name || 'Baaamboos Spotlight'} • ${STORE_DETAILS.outlet}, ${STORE_DETAILS.address} • ${STORE_DETAILS.phone}`;
-      } else {
-        fallbackCard.classList.remove('hidden');
-        document.getElementById('rewardCardTitle').textContent = `${STORE_DETAILS.outlet} (${STORE_DETAILS.handle})`;
-        document.getElementById('rewardCardSubtitle').textContent = `${STORE_DETAILS.address} • ${STORE_DETAILS.phone} • ${STORE_DETAILS.timing}`;
-        captionEl.textContent = `Tip: Add images in your Google Drive folder and click "Reload Words & Images" in Settings & Rules.`;
-      }
+      document.getElementById('rewardPopupTitle').textContent = currentImg.name || STORE_DETAILS.outlet;
+      document.getElementById('rewardPopupCaption').textContent =
+        currentImg.caption || `${STORE_DETAILS.outlet} • ${STORE_DETAILS.address} • ${STORE_DETAILS.phone}`;
 
       document.getElementById('solveRewardModal').classList.add('open');
     }
 
+    function goToNextPuzzle() {
+      document.getElementById('solveRewardModal').classList.remove('open');
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.querySelector('.nav-tab[data-tab="play"]').classList.add('active');
+      document.getElementById('tab-play').classList.remove('hidden');
+      initPuzzle();
+      showToast('Next puzzle ready — beat the clock for higher points!');
+    }
+
     document.getElementById('nextPuzzleLinkBtn').addEventListener('click', (e) => {
       e.preventDefault();
-      document.getElementById('solveRewardModal').classList.remove('open');
-      initPuzzle();
-      showToast('Next puzzle loaded — beat the clock for higher points!');
+      goToNextPuzzle();
     });
 
     document.getElementById('closeRewardModalBtn').addEventListener('click', () => {
@@ -976,12 +987,15 @@
           state.wordSource = 'Live Question Bank';
           document.getElementById('bankSourceTag').textContent = `(${state.wordSource})`;
         }
-        if (res && Array.isArray(res.promoImages)) {
-          state.promoImages = res.promoImages;
-          localStorage.setItem('baaamboos_promo_images', JSON.stringify(state.promoImages));
+        if (res && Array.isArray(res.promoImages) && res.promoImages.length > 0) {
+          const validDrive = res.promoImages.filter(item => item && item.imageUrl);
+          if (validDrive.length > 0) {
+            state.promoImages = [...validDrive, ...DEFAULT_POPUP_IMAGES];
+            localStorage.setItem('baaamboos_promo_images', JSON.stringify(state.promoImages));
+          }
         }
         if (showNotification) {
-          showToast(`Synced! Loaded ${state.promoImages.length} Drive images & latest words.`);
+          showToast(`Synced! ${state.promoImages.length} popup slides active.`);
         }
       } catch (err) {
         if (showNotification) showToast(`Sync note: ${err.message}`);
@@ -989,7 +1003,7 @@
     }
 
     /* =====================================================================
-       WORD SEARCH ENGINE (ENGLISH, HINDI & SANSKRIT)
+       WORD SEARCH ENGINE
        ===================================================================== */
     function initPuzzle() {
       clearInterval(state.timerHandle);
@@ -1142,7 +1156,9 @@
 
         if (state.foundWords.size === state.placedWords.length) {
           clearInterval(state.timerHandle);
-          const speedResult = getSpeedTier(state.seconds, state.hintsUsed);
+          state.streak += 1;
+          localStorage.setItem('baaamboos_streak', String(state.streak));
+          const speedResult = getSpeedTier(state.seconds, state.hintsUsed, state.streak);
           await recordCompletedPuzzle(speedResult);
         }
       }
@@ -1178,11 +1194,12 @@
         syncWalletUI();
         openPostSolvePopup(speedResult, earned);
       } catch (err) {
+        syncWalletUI();
+        openPostSolvePopup(speedResult, earned);
         showToast(err.message);
       }
     }
 
-    /* Pointer & Touch Grid Controls */
     const wsGridEl = document.getElementById('wsGrid');
     wsGridEl.addEventListener('pointerdown', (e) => {
       const cell = e.target.closest('.ws-cell');
@@ -1220,7 +1237,7 @@
     }
 
     /* =====================================================================
-       UI SYNC, AUTHENTICATION, ADMIN GATE & REDEMPTION PASS
+       UI SYNC, AUTHENTICATION, FORGOT PASSWORD & REDEMPTION PASS
        ===================================================================== */
     function syncAdminControls() {
       const exportBtn = document.getElementById('exportCsvBtn');
@@ -1238,6 +1255,7 @@
       const w = state.wallet;
       const weekId = w.weekId || getWeekId();
       document.getElementById('weekBadge').textContent = weekId;
+      document.getElementById('streakBadge').textContent = `Streak: ${state.streak}`;
       document.getElementById('walletWeekLabel').textContent = weekId;
 
       ['miniGamePts', 'walletGamePts'].forEach(id => document.getElementById(id).textContent = w.gameplayPoints || 0);
@@ -1306,7 +1324,6 @@
       `;
     }
 
-    /* Navigation Tabs */
     document.querySelectorAll('.nav-tab').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
@@ -1316,7 +1333,6 @@
       });
     });
 
-    /* Language Switcher & Puzzle Actions */
     document.querySelectorAll('.lang-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
@@ -1346,7 +1362,6 @@
       document.querySelector('.nav-tab[data-tab="referral"]').click();
     });
 
-    /* Claim Weekly Redemption Pass */
     document.getElementById('claimPassBtn').addEventListener('click', async () => {
       const activeMobile = getActiveMobile();
       if (!activeMobile) {
@@ -1367,7 +1382,6 @@
       }
     });
 
-    /* Referral Share Buttons */
     document.getElementById('copyRefCodeBtn').addEventListener('click', () => {
       const activeMobile = getActiveMobile();
       if (!activeMobile) return openAuthModal('register');
@@ -1386,7 +1400,6 @@
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
     });
 
-    /* Auth Modal Controls (Sign Up / Login / Forgot Password) */
     function showAuthAlert(message) {
       const errEl = document.getElementById('authErrorMsg');
       if (!message) {
@@ -1407,25 +1420,26 @@
       const isReset = mode === 'reset_password';
 
       document.getElementById('authModalTitle').textContent =
-        isReset ? 'Reset Password' : (isLogin ? 'Returning Player Login' : 'New Player Sign Up');
+        isReset ? 'Forgot Password — Verify & Reset' : (isLogin ? 'Returning Player Login' : 'New Player Sign Up');
 
       document.getElementById('nameFieldWrap').classList.toggle('hidden', isLogin);
       document.getElementById('authNameLabel').textContent = isReset
-        ? 'Registered Full Name (for verification)'
+        ? 'Registered Full Name'
         : 'Full Name';
 
+      document.getElementById('verifyCodeWrap').classList.toggle('hidden', !isReset);
       document.getElementById('refFieldWrap').classList.toggle('hidden', !isReg);
       document.getElementById('forgotWrap').classList.toggle('hidden', !isLogin);
 
       document.getElementById('authPasswordLabel').textContent = isReset
-        ? 'New Password (min 4 chars)'
+        ? 'New Password (min 6 chars)'
         : 'Password';
 
       document.getElementById('switchRegisterTab').className = isReg ? 'btn-primary btn-sm' : 'btn-outline btn-sm';
       document.getElementById('switchLoginTab').className = (isLogin || isReset) ? 'btn-primary btn-sm' : 'btn-outline btn-sm';
 
       document.getElementById('authSubmitBtn').textContent =
-        isReset ? 'Update Password & Log In' : (isLogin ? 'Log In to Wallet' : 'Create Account & Start Playing');
+        isReset ? 'Verify & Set New Password' : (isLogin ? 'Log In to Wallet' : 'Create Account & Start Playing');
 
       document.getElementById('authModal').classList.add('open');
     }
@@ -1435,7 +1449,7 @@
     document.getElementById('switchRegisterTab').addEventListener('click', () => openAuthModal('register'));
     document.getElementById('switchLoginTab').addEventListener('click', () => openAuthModal('login'));
     document.getElementById('forgotPasswordBtn').addEventListener('click', () => {
-      openAuthModal('reset_password', 'Enter your registered 10-digit mobile number, registered name, and a new password.');
+      openAuthModal('reset_password', 'Enter your 10-digit mobile number, registered name, and referral code to reset your password.');
     });
 
     document.getElementById('logoutBtn').addEventListener('click', () => {
@@ -1454,6 +1468,13 @@
       const mobile = String(document.getElementById('authMobile').value || '').replace(/\D/g, '').slice(-10);
       const password = document.getElementById('authPassword').value;
       const referralCode = document.getElementById('authRefCode').value.trim().toUpperCase();
+      const verifyCode = document.getElementById('authVerifyCode').value.trim().toUpperCase();
+
+      if (password.length < 6) {
+        showAuthAlert('Password must be at least 6 characters.');
+        return;
+      }
+
       const submitBtn = document.getElementById('authSubmitBtn');
       const oldLabel = submitBtn.textContent;
       submitBtn.disabled = true;
@@ -1465,6 +1486,7 @@
             action: 'reset_password',
             name,
             mobile,
+            referralCode: verifyCode,
             newPassword: password
           });
           const verifiedMobile = String(res?.player?.mobile || mobile).replace(/\D/g, '').slice(-10);
@@ -1505,7 +1527,6 @@
       }
     });
 
-    /* Refresh & Admin-Only CSV Export */
     document.getElementById('refreshWordsBtn').addEventListener('click', async () => {
       await loadRemoteBankAndImages(true);
       initPuzzle();
@@ -1529,7 +1550,6 @@
       a.click();
     });
 
-    /* Boot */
     (async function boot() {
       const urlRef = new URLSearchParams(window.location.search).get('ref');
       if (urlRef) {
