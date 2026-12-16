@@ -415,6 +415,14 @@
       display: block;
       margin: 0 auto;
     }
+    .reward-fallback-card {
+      background: linear-gradient(135deg, var(--primary) 0%, #0f3d21 100%);
+      color: #fff;
+      border-radius: 12px;
+      padding: 16px;
+      margin: 10px 0;
+      text-align: center;
+    }
 
     .alert-banner {
       background: #fef2f2;
@@ -674,6 +682,12 @@
       <div class="reward-img-frame" id="rewardImgFrame">
         <img id="rewardPopupImg" src="" alt="Baaamboos Spotlight" />
       </div>
+
+      <div class="reward-fallback-card hidden" id="rewardFallbackCard">
+        <div style="font-size:1rem;font-weight:800;color:#fef3c7;" id="rewardCardTitle">Baaamboos (@baaamboos)</div>
+        <div style="font-size:0.84rem;margin-top:6px;" id="rewardCardSubtitle">Road No. 1, Udhana Station Rd, Udhna Udhyog Nagar, Udhana, Surat • 97265 19259 • 10:30 AM to 8:30 PM</div>
+      </div>
+
       <div id="rewardPopupCaption" class="muted" style="margin-bottom:12px;"></div>
 
       <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
@@ -731,7 +745,7 @@
 
   <script>
     /* =====================================================================
-       BAAAMBOOS GAMES — COMPLETE ENGINE WITH AUTH, FORGOT PASSWORD & HISTORY
+       BAAAMBOOS GAMES — RESILIENT SESSION, DRIVE IMAGE POPUP & SPEED HOOK
        ===================================================================== */
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwm06-dl0X68E04dri-JT_pwHyqkTy131cTh_8tCYTbvFD1BwgR0jNNLvLTFCHVixY/exec';
 
@@ -768,6 +782,22 @@
       [0, -1], [-1, 0], [-1, -1], [1, -1]
     ];
 
+    function loadSafeSession() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('baaamboos_session') || 'null');
+        const mobile = String(raw?.player?.mobile || '').replace(/\D/g, '').slice(-10);
+        if (!raw || !raw.player || mobile.length !== 10 || !raw.password) {
+          localStorage.removeItem('baaamboos_session');
+          return null;
+        }
+        raw.player.mobile = mobile;
+        return raw;
+      } catch (_) {
+        localStorage.removeItem('baaamboos_session');
+        return null;
+      }
+    }
+
     const savedCfg = JSON.parse(localStorage.getItem('baaamboos_config') || '{}');
     const cachedWords = JSON.parse(localStorage.getItem('baaamboos_word_bank') || 'null');
     const cachedImages = JSON.parse(localStorage.getItem('baaamboos_promo_images') || 'null');
@@ -792,7 +822,7 @@
         sa: FALLBACK_WORD_BANKS.sa.words
       },
       wordSource: cachedWords ? 'Live Question Bank' : 'Default Bank',
-      session: JSON.parse(localStorage.getItem('baaamboos_session') || 'null'),
+      session: loadSafeSession(),
       config: {
         mode: savedCfg.mode || 'cloud',
         apiUrl: (savedCfg.apiUrl && savedCfg.apiUrl.trim()) ? savedCfg.apiUrl.trim() : DEFAULT_API_URL
@@ -805,6 +835,11 @@
         redemption: null
       }
     };
+
+    function getActiveMobile() {
+      const m = String(state.session?.player?.mobile || '').replace(/\D/g, '').slice(-10);
+      return m.length === 10 ? m : '';
+    }
 
     function splitGraphemes(str) {
       if (typeof Intl !== 'undefined' && Intl.Segmenter) {
@@ -848,14 +883,18 @@
       document.getElementById('roundPtsPreview').textContent = `Current pace: +${info.total} pts`;
     }
 
-    /* Post-Solve Rotating Drive Image Popup */
+    /* Post-Solve Rotating Drive Image Popup with Multi-Source Fallback */
     function openPostSolvePopup(speedResult, earnedPts) {
       document.getElementById('solveModalHeading').textContent = `${speedResult.icon} Solved in ${state.seconds}s (${speedResult.tier} Tier)!`;
       document.getElementById('solveModalSummary').textContent = `You earned +${earnedPts} points this round!`;
 
       const frameEl = document.getElementById('rewardImgFrame');
       const imgEl = document.getElementById('rewardPopupImg');
+      const fallbackCard = document.getElementById('rewardFallbackCard');
       const captionEl = document.getElementById('rewardPopupCaption');
+
+      frameEl.classList.add('hidden');
+      fallbackCard.classList.add('hidden');
 
       if (state.promoImages && state.promoImages.length > 0) {
         const idx = state.promoIndex % state.promoImages.length;
@@ -863,20 +902,38 @@
         state.promoIndex = (idx + 1) % state.promoImages.length;
         localStorage.setItem('baaamboos_promo_index', String(state.promoIndex));
 
-        frameEl.classList.remove('hidden');
+        const candidates = [
+          currentImg.imageUrl,
+          currentImg.fallbackUrl,
+          currentImg.id ? `https://drive.google.com/uc?export=view&id=${currentImg.id}` : ''
+        ].filter(Boolean);
+
+        let tryIdx = 0;
+        imgEl.onload = function() {
+          frameEl.classList.remove('hidden');
+          fallbackCard.classList.add('hidden');
+        };
         imgEl.onerror = function() {
-          if (currentImg.fallbackUrl && imgEl.src !== currentImg.fallbackUrl) {
-            imgEl.src = currentImg.fallbackUrl;
+          tryIdx++;
+          if (tryIdx < candidates.length) {
+            imgEl.src = candidates[tryIdx];
           } else {
             frameEl.classList.add('hidden');
+            fallbackCard.classList.remove('hidden');
+            document.getElementById('rewardCardTitle').textContent = currentImg.name || STORE_DETAILS.outlet;
+            document.getElementById('rewardCardSubtitle').textContent = `${STORE_DETAILS.address} • ${STORE_DETAILS.phone}`;
           }
         };
-        imgEl.src = currentImg.imageUrl;
+
+        frameEl.classList.remove('hidden');
+        imgEl.src = candidates[0];
         imgEl.alt = currentImg.name || 'Baaamboos Collection';
-        captionEl.textContent = `${currentImg.name} • ${STORE_DETAILS.outlet}, ${STORE_DETAILS.address} • ${STORE_DETAILS.phone}`;
+        captionEl.textContent = `${currentImg.name || 'Baaamboos Spotlight'} • ${STORE_DETAILS.outlet}, ${STORE_DETAILS.address} • ${STORE_DETAILS.phone}`;
       } else {
-        frameEl.classList.add('hidden');
-        captionEl.textContent = `${STORE_DETAILS.outlet} • ${STORE_DETAILS.address} • ${STORE_DETAILS.phone} • ${STORE_DETAILS.timing}`;
+        fallbackCard.classList.remove('hidden');
+        document.getElementById('rewardCardTitle').textContent = `${STORE_DETAILS.outlet} (${STORE_DETAILS.handle})`;
+        document.getElementById('rewardCardSubtitle').textContent = `${STORE_DETAILS.address} • ${STORE_DETAILS.phone} • ${STORE_DETAILS.timing}`;
+        captionEl.textContent = `Tip: Add images in your Google Drive folder and click "Reload Words & Images" in Settings & Rules.`;
       }
 
       document.getElementById('solveRewardModal').classList.add('open');
@@ -1208,8 +1265,9 @@
     async function recordCompletedPuzzle(speedResult) {
       let earned = speedResult.total;
       const wordsSolvedStr = Array.from(state.foundWords).join(', ');
+      const activeMobile = getActiveMobile();
 
-      if (!state.session) {
+      if (!activeMobile || !state.session?.password) {
         state.wallet.gameplayPoints += earned;
         state.wallet.totalPoints += earned;
         syncWalletUI();
@@ -1220,7 +1278,7 @@
       try {
         const res = await callBackend({
           action: 'complete_game',
-          mobile: state.session.player.mobile,
+          mobile: activeMobile,
           password: state.session.password,
           roundId: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
           language: state.lang,
@@ -1292,13 +1350,14 @@
       document.getElementById('weeklyProgressFill').style.width = `${pct}%`;
       document.getElementById('weeklyProgressText').textContent = `${w.totalPoints || 0} / 500 pts weekly milestone`;
 
-      if (state.session?.player) {
+      const activeMobile = getActiveMobile();
+      if (activeMobile && state.session?.player) {
         const p = state.session.player;
-        document.getElementById('userBadge').textContent = `${p.name} (${p.mobile})`;
+        document.getElementById('userBadge').textContent = `${p.name || 'Player'} (${activeMobile})`;
         document.getElementById('openAuthBtn').classList.add('hidden');
         document.getElementById('logoutBtn').classList.remove('hidden');
-        document.getElementById('myReferralCode').textContent = p.referral_code;
-        renderReferralQR(p.referral_code);
+        document.getElementById('myReferralCode').textContent = p.referral_code || 'BAAAMBOOS';
+        renderReferralQR(p.referral_code || '');
       } else {
         document.getElementById('userBadge').textContent = 'Guest Player';
         document.getElementById('openAuthBtn').classList.remove('hidden');
@@ -1389,14 +1448,15 @@
 
     /* Claim Weekly Redemption Pass */
     document.getElementById('claimPassBtn').addEventListener('click', async () => {
-      if (!state.session) {
+      const activeMobile = getActiveMobile();
+      if (!activeMobile) {
         openAuthModal('register');
         return;
       }
       try {
         const res = await callBackend({
           action: 'claim_redemption',
-          mobile: state.session.player.mobile,
+          mobile: activeMobile,
           password: state.session.password
         });
         state.wallet = res.wallet;
@@ -1409,8 +1469,9 @@
 
     /* Referral Share Buttons */
     document.getElementById('copyRefCodeBtn').addEventListener('click', () => {
-      if (!state.session) return openAuthModal('register');
-      navigator.clipboard?.writeText(state.session.player.referral_code);
+      const activeMobile = getActiveMobile();
+      if (!activeMobile) return openAuthModal('register');
+      navigator.clipboard?.writeText(state.session.player.referral_code || '');
       showToast('Referral code copied!');
     });
 
@@ -1490,7 +1551,7 @@
       showAuthAlert('');
 
       const name = document.getElementById('authName').value.trim();
-      const mobile = document.getElementById('authMobile').value.trim();
+      const mobile = String(document.getElementById('authMobile').value || '').replace(/\D/g, '').slice(-10);
       const password = document.getElementById('authPassword').value;
       const referralCode = document.getElementById('authRefCode').value.trim().toUpperCase();
       const submitBtn = document.getElementById('authSubmitBtn');
@@ -1506,12 +1567,13 @@
             mobile,
             newPassword: password
           });
-          state.session = { player: res.player, password };
+          const verifiedMobile = String(res?.player?.mobile || mobile).replace(/\D/g, '').slice(-10);
+          state.session = { player: { ...(res.player || {}), mobile: verifiedMobile }, password };
           state.wallet = res.wallet;
           localStorage.setItem('baaamboos_session', JSON.stringify(state.session));
           document.getElementById('authModal').classList.remove('open');
           syncWalletUI();
-          showToast(res.message || `Password updated! Welcome back, ${res.player.name}!`);
+          showToast(res.message || `Password updated! Welcome back, ${res.player?.name || ''}!`);
           return;
         }
 
@@ -1522,12 +1584,13 @@
           password,
           referralCode
         });
-        state.session = { player: res.player, password };
+        const verifiedMobile = String(res?.player?.mobile || mobile).replace(/\D/g, '').slice(-10);
+        state.session = { player: { ...(res.player || {}), mobile: verifiedMobile }, password };
         state.wallet = res.wallet;
         localStorage.setItem('baaamboos_session', JSON.stringify(state.session));
         document.getElementById('authModal').classList.remove('open');
         syncWalletUI();
-        showToast(`Welcome, ${res.player.name}!`);
+        showToast(`Welcome, ${res.player?.name || 'Player'}!`);
       } catch (err) {
         if (err.alreadyRegistered) {
           document.getElementById('authPassword').value = '';
@@ -1584,17 +1647,24 @@
       await loadRemoteBankAndImages(false);
       if (state.foundWords.size === 0) initPuzzle();
 
-      if (state.session) {
+      const activeMobile = getActiveMobile();
+      if (activeMobile && state.session?.password) {
         try {
           const res = await callBackend({
             action: 'login',
-            mobile: state.session.player.mobile,
+            mobile: activeMobile,
             password: state.session.password
           });
-          state.session.player = res.player;
+          const verifiedMobile = String(res?.player?.mobile || activeMobile).replace(/\D/g, '').slice(-10);
+          state.session.player = { ...(res.player || {}), mobile: verifiedMobile };
           state.wallet = res.wallet;
+          localStorage.setItem('baaamboos_session', JSON.stringify(state.session));
           syncWalletUI();
-        } catch (_) {}
+        } catch (_) {
+          state.session = null;
+          localStorage.removeItem('baaamboos_session');
+          syncWalletUI();
+        }
       }
     })();
   </script>
