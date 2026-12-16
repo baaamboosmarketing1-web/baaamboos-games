@@ -101,6 +101,10 @@
       padding: 9px 14px;
       cursor: pointer;
       transition: transform 0.08s ease, opacity 0.15s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     button:active { transform: scale(0.98); }
     .btn-primary { background: var(--primary); color: #fff; }
@@ -366,11 +370,11 @@
     }
     .store-footer strong { color: var(--text); }
 
-    /* Modal */
+    /* Modal & Reward Popup */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(17, 24, 39, 0.58);
+      background: rgba(17, 24, 39, 0.62);
       display: none;
       align-items: center;
       justify-content: center;
@@ -384,10 +388,26 @@
       max-width: 440px;
       width: 100%;
       padding: 18px;
-      box-shadow: 0 20px 45px rgba(0,0,0,0.22);
+      box-shadow: 0 20px 45px rgba(0,0,0,0.25);
       max-height: 92vh;
       overflow-y: auto;
     }
+    .reward-img-frame {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      margin: 10px 0;
+      text-align: center;
+    }
+    .reward-img-frame img {
+      width: 100%;
+      max-height: 290px;
+      object-fit: cover;
+      display: block;
+    }
+
     .field { margin-bottom: 10px; }
     .field label {
       display: block;
@@ -580,7 +600,7 @@
       <div class="grid-2">
         <div class="card">
           <div class="card-title">Centralized Storage Connection</div>
-          <p class="muted">Connect your private backend URL so player logins, question bank words, points, referrals, and redemptions sync centrally.</p>
+          <p class="muted">Connect your private backend URL so player logins, question bank words, Drive popup images, points, and redemptions sync centrally.</p>
 
           <div class="field">
             <label for="storageModeSelect">Storage Mode</label>
@@ -597,7 +617,7 @@
 
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn-primary btn-sm" id="saveSyncSettingsBtn">Save Connection</button>
-            <button class="btn-outline btn-sm" id="refreshWordsBtn">Reload Words from Server</button>
+            <button class="btn-outline btn-sm" id="refreshWordsBtn">Reload Words &amp; Images</button>
             <button class="btn-outline btn-sm" id="exportCsvBtn">Export Summary CSV</button>
           </div>
           <p id="syncStatusText" class="muted" style="margin-top:8px;"></p>
@@ -607,8 +627,7 @@
           <div class="card-title">Speed Scoring &amp; Weekly Rules</div>
           <ul style="padding-left:18px;margin:6px 0;font-size:0.88rem;color:var(--muted);">
             <li><strong>Solve Faster, Earn Higher:</strong> &le;30s = <strong>200 pts</strong>, 31–60s = <strong>160 pts</strong>, 61–90s = <strong>130 pts</strong>, &gt;90s = <strong>110 pts</strong> (each hint deducts 10 pts).</li>
-            <li>Solve Word Search puzzles in <strong>English, Hindi, or Sanskrit</strong> loaded live from your central word bank.</li>
-            <li>Invite friends with your referral code to stack bonus points into your weekly pool.</li>
+            <li>After every completed puzzle, a rotating image from your Google Drive folder pops up with a <strong>Next Puzzle</strong> link.</li>
             <li>Claim up to <strong>100% of your accumulated weekly points</strong> before Sunday night and present your pass at our Surat outlet.</li>
           </ul>
         </div>
@@ -621,6 +640,26 @@
       Address: Road No. 1, Udhana Station Rd, Udhna Udhyog Nagar, Udhana, Surat, Gujarat 394210<br />
       Phone: <strong>97265 19259</strong> &bull; Store Timing: <strong>10:30 AM to 8:30 PM</strong> (Monday to Sunday)
     </footer>
+  </div>
+
+  <!-- Post-Solve Rotating Image Popup + Next Puzzle Modal -->
+  <div class="modal-backdrop" id="solveRewardModal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="text-align:center;">
+      <div class="card-title" style="justify-content:center;">
+        <span id="solveModalHeading">🎉 Puzzle Solved!</span>
+      </div>
+      <p id="solveModalSummary" style="margin:4px 0 8px;font-weight:800;color:var(--primary);"></p>
+
+      <div class="reward-img-frame" id="rewardImgFrame">
+        <img id="rewardPopupImg" src="" alt="Baaamboos Spotlight" />
+      </div>
+      <div id="rewardPopupCaption" class="muted" style="margin-bottom:12px;"></div>
+
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <a href="#play" class="btn-accent" id="nextPuzzleLinkBtn">Next Puzzle &rarr;</a>
+        <button class="btn-outline" id="closeRewardModalBtn">View Wallet</button>
+      </div>
+    </div>
   </div>
 
   <!-- Login / Sign Up Modal -->
@@ -667,7 +706,7 @@
 
   <script>
     /* =====================================================================
-       BAAAMBOOS GAMES — DYNAMIC WORD BANK + SPEED-BONUS ENGINE
+       BAAAMBOOS GAMES — DRIVE IMAGE ROTATION + DYNAMIC WORDS + SPEED HOOK
        ===================================================================== */
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwm06-dl0X68E04dri-JT_pwHyqkTy131cTh_8tCYTbvFD1BwgR0jNNLvLTFCHVixY/exec';
 
@@ -698,6 +737,14 @@
       }
     };
 
+    const DEFAULT_POPUP_IMAGES = [
+      {
+        name: 'Baaamboos — The Family Factory Outlet (@baaamboos)',
+        imageUrl: 'https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=' + encodeURIComponent('https://baaamboosmarketing1-web.github.io/baaamboos-games/'),
+        caption: 'Baaamboos (@baaamboos) • Road No. 1, Udhana Station Rd, Udhna Udhyog Nagar, Udhana, Surat • 97265 19259 • 10:30 AM to 8:30 PM'
+      }
+    ];
+
     const GRID_SIZE = 9;
     const DIRECTIONS = [
       [0, 1], [1, 0], [1, 1], [-1, 1],
@@ -706,6 +753,7 @@
 
     const savedCfg = JSON.parse(localStorage.getItem('baaamboos_config') || '{}');
     const cachedWords = JSON.parse(localStorage.getItem('baaamboos_word_bank') || 'null');
+    const cachedImages = JSON.parse(localStorage.getItem('baaamboos_promo_images') || 'null');
 
     const state = {
       lang: 'en',
@@ -719,12 +767,14 @@
       timerHandle: null,
       hintsUsed: 0,
       authMode: 'register',
+      promoImages: (cachedImages && cachedImages.length) ? cachedImages : DEFAULT_POPUP_IMAGES,
+      promoIndex: Number(localStorage.getItem('baaamboos_promo_index') || '0'),
       liveWordBank: cachedWords || {
         en: FALLBACK_WORD_BANKS.en.words,
         hi: FALLBACK_WORD_BANKS.hi.words,
         sa: FALLBACK_WORD_BANKS.sa.words
       },
-      wordSource: cachedWords ? 'Live Bank' : 'Default Bank',
+      wordSource: cachedWords ? 'Live Question Bank' : 'Default Bank',
       session: JSON.parse(localStorage.getItem('baaamboos_session') || 'null'),
       config: {
         mode: savedCfg.mode || 'cloud',
@@ -764,7 +814,6 @@
       t._timer = setTimeout(() => t.classList.remove('show'), 3400);
     }
 
-    /* Speed Bonus Calculation & Live Hook Indicator */
     function getSpeedTier(seconds, hintsUsed = 0) {
       let tier = 'Standard';
       let icon = '🎯';
@@ -781,6 +830,40 @@
       document.getElementById('liveSpeedBadge').textContent = `${info.icon} ${info.tier} Tier: ${info.total} pts`;
       document.getElementById('roundPtsPreview').textContent = `Current pace: +${info.total} pts`;
     }
+
+    /* Post-Solve Rotating Drive Image Popup */
+    function openPostSolvePopup(speedResult, earnedPts) {
+      const images = (state.promoImages && state.promoImages.length) ? state.promoImages : DEFAULT_POPUP_IMAGES;
+      const idx = state.promoIndex % images.length;
+      const currentImg = images[idx];
+
+      state.promoIndex = (idx + 1) % images.length;
+      localStorage.setItem('baaamboos_promo_index', String(state.promoIndex));
+
+      document.getElementById('solveModalHeading').textContent = `${speedResult.icon} Solved in ${state.seconds}s (${speedResult.tier} Tier)!`;
+      document.getElementById('solveModalSummary').textContent = `You earned +${earnedPts} points this round!`;
+
+      const imgEl = document.getElementById('rewardPopupImg');
+      imgEl.src = currentImg.imageUrl;
+      imgEl.alt = currentImg.name || 'Baaamboos Spotlight';
+
+      document.getElementById('rewardPopupCaption').textContent =
+        currentImg.caption || `${currentImg.name || STORE_DETAILS.outlet} • ${STORE_DETAILS.address} • ${STORE_DETAILS.phone}`;
+
+      document.getElementById('solveRewardModal').classList.add('open');
+    }
+
+    document.getElementById('nextPuzzleLinkBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('solveRewardModal').classList.remove('open');
+      initPuzzle();
+      showToast('Next puzzle loaded — beat the clock for higher points!');
+    });
+
+    document.getElementById('closeRewardModalBtn').addEventListener('click', () => {
+      document.getElementById('solveRewardModal').classList.remove('open');
+      document.querySelector('.nav-tab[data-tab="wallet"]').click();
+    });
 
     /* =====================================================================
        CENTRALIZED API / LOCAL FALLBACK ADAPTER
@@ -806,7 +889,7 @@
       return localFallbackBackend(payload);
     }
 
-    async function loadRemoteWordBank(showNotification = false) {
+    async function loadRemoteBankAndImages(showNotification = false) {
       try {
         const res = await callBackend({ action: 'get_words' });
         if (res && res.wordBank) {
@@ -818,10 +901,14 @@
           localStorage.setItem('baaamboos_word_bank', JSON.stringify(state.liveWordBank));
           state.wordSource = 'Live Question Bank';
           document.getElementById('bankSourceTag').textContent = `(${state.wordSource})`;
-          if (showNotification) showToast('Word bank refreshed from server!');
         }
+        if (res && Array.isArray(res.promoImages) && res.promoImages.length > 0) {
+          state.promoImages = res.promoImages;
+          localStorage.setItem('baaamboos_promo_images', JSON.stringify(state.promoImages));
+        }
+        if (showNotification) showToast('Words & Drive images refreshed!');
       } catch (err) {
-        if (showNotification) showToast(`Word sync note: ${err.message}`);
+        if (showNotification) showToast(`Sync note: ${err.message}`);
       }
     }
 
@@ -846,7 +933,7 @@
       }
 
       if (payload.action === 'get_words') {
-        return { wordBank: state.liveWordBank };
+        return { wordBank: state.liveWordBank, promoImages: state.promoImages };
       }
 
       if (payload.action === 'register') {
@@ -1067,12 +1154,12 @@
     }
 
     async function recordCompletedPuzzle(speedResult) {
-      const earned = speedResult.total;
+      let earned = speedResult.total;
       if (!state.session) {
         state.wallet.gameplayPoints += earned;
         state.wallet.totalPoints += earned;
         syncWalletUI();
-        showToast(`${speedResult.icon} Solved in ${state.seconds}s (${speedResult.tier} Tier)! +${earned} pts (Sign up to save)`);
+        openPostSolvePopup(speedResult, earned);
         return;
       }
 
@@ -1086,9 +1173,10 @@
           hintsUsed: state.hintsUsed,
           points: earned
         });
+        earned = res.earned || earned;
         state.wallet = res.wallet;
         syncWalletUI();
-        showToast(`${speedResult.icon} Solved in ${state.seconds}s (${speedResult.tier} Tier)! +${res.earned || earned} pts saved!`);
+        openPostSolvePopup(speedResult, earned);
       } catch (err) {
         showToast(err.message);
       }
@@ -1343,7 +1431,7 @@
       }
     });
 
-    /* Settings & Word Bank Refresh */
+    /* Settings & Refresh */
     document.getElementById('storageModeSelect').value = state.config.mode;
     document.getElementById('apiUrlInput').value = state.config.apiUrl;
 
@@ -1355,7 +1443,7 @@
     });
 
     document.getElementById('refreshWordsBtn').addEventListener('click', async () => {
-      await loadRemoteWordBank(true);
+      await loadRemoteBankAndImages(true);
       initPuzzle();
     });
 
@@ -1373,7 +1461,7 @@
       a.click();
     });
 
-    /* Boot: Load central word bank first, then start puzzle & refresh wallet */
+    /* Boot */
     (async function boot() {
       const urlRef = new URLSearchParams(window.location.search).get('ref');
       if (urlRef) {
@@ -1382,7 +1470,7 @@
       initPuzzle();
       syncWalletUI();
 
-      await loadRemoteWordBank(false);
+      await loadRemoteBankAndImages(false);
       if (state.foundWords.size === 0) initPuzzle();
 
       if (state.session) {
