@@ -628,28 +628,21 @@
     <section id="tab-admin" class="tab-panel hidden">
       <div class="grid-2">
         <div class="card">
-          <div class="card-title">Centralized Storage Connection</div>
-          <p class="muted">Connect your private backend URL so player logins, question bank words, Drive popup images, per-puzzle history, and redemptions sync centrally.</p>
+          <div class="card-title">Centralized Storage Status</div>
+          <p class="muted">Player logins, question bank words, popup images, per-puzzle history, and weekly redemptions sync automatically with your central database.</p>
 
-          <div class="field">
-            <label for="storageModeSelect">Storage Mode</label>
-            <select id="storageModeSelect">
-              <option value="cloud">Centralized Server (Live Sync)</option>
-              <option value="local">Offline / Device Demo Mode</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="apiUrlInput">Backend Endpoint URL</label>
-            <input type="url" id="apiUrlInput" />
+          <div class="pass-box" style="margin-top:8px;margin-bottom:12px;">
+            <div style="font-size:0.86rem;">
+              <strong>Storage Mode:</strong> Centralized Server (Live Sync)<br/>
+              <strong>Sync Status:</strong> Active
+            </div>
           </div>
 
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn-primary btn-sm" id="saveSyncSettingsBtn">Save Connection</button>
             <button class="btn-outline btn-sm" id="refreshWordsBtn">Reload Words &amp; Images</button>
-            <button class="btn-outline btn-sm" id="exportCsvBtn">Export Summary CSV</button>
+            <button class="btn-primary btn-sm hidden" id="exportCsvBtn">Export Summary CSV</button>
           </div>
-          <p id="syncStatusText" class="muted" style="margin-top:8px;"></p>
+          <p id="adminRoleHint" class="muted" style="margin-top:8px;">Log in with an authorized admin mobile ID to view export options.</p>
         </div>
 
         <div class="card">
@@ -745,9 +738,13 @@
 
   <script>
     /* =====================================================================
-       BAAAMBOOS GAMES — RESILIENT SESSION, DRIVE IMAGE POPUP & SPEED HOOK
+       BAAAMBOOS GAMES — HARDCODED CLOUD CONFIG & ADMIN-GATED CSV EXPORT
        ===================================================================== */
-    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwm06-dl0X68E04dri-JT_pwHyqkTy131cTh_8tCYTbvFD1BwgR0jNNLvLTFCHVixY/exec';
+    const HARDCODED_STORAGE_MODE = 'cloud';
+    const HARDCODED_API_URL = 'https://script.google.com/macros/s/AKfycbwm06-dl0X68E04dri-JT_pwHyqkTy131cTh_8tCYTbvFD1BwgR0jNNLvLTFCHVixY/exec';
+    const ADMIN_MOBILE_IDS = ['9726519259'];
+
+    localStorage.removeItem('baaamboos_config');
 
     const STORE_DETAILS = {
       brand: 'Baaamboos',
@@ -798,7 +795,6 @@
       }
     }
 
-    const savedCfg = JSON.parse(localStorage.getItem('baaamboos_config') || '{}');
     const cachedWords = JSON.parse(localStorage.getItem('baaamboos_word_bank') || 'null');
     const cachedImages = JSON.parse(localStorage.getItem('baaamboos_promo_images') || 'null');
 
@@ -823,10 +819,6 @@
       },
       wordSource: cachedWords ? 'Live Question Bank' : 'Default Bank',
       session: loadSafeSession(),
-      config: {
-        mode: savedCfg.mode || 'cloud',
-        apiUrl: (savedCfg.apiUrl && savedCfg.apiUrl.trim()) ? savedCfg.apiUrl.trim() : DEFAULT_API_URL
-      },
       wallet: {
         weekId: getWeekId(),
         gameplayPoints: 0,
@@ -839,6 +831,11 @@
     function getActiveMobile() {
       const m = String(state.session?.player?.mobile || '').replace(/\D/g, '').slice(-10);
       return m.length === 10 ? m : '';
+    }
+
+    function isAdminUser() {
+      const activeMobile = getActiveMobile();
+      return Boolean(activeMobile && ADMIN_MOBILE_IDS.includes(activeMobile));
     }
 
     function splitGraphemes(str) {
@@ -883,7 +880,7 @@
       document.getElementById('roundPtsPreview').textContent = `Current pace: +${info.total} pts`;
     }
 
-    /* Post-Solve Rotating Drive Image Popup with Multi-Source Fallback */
+    /* Post-Solve Rotating Drive Image Popup */
     function openPostSolvePopup(speedResult, earnedPts) {
       document.getElementById('solveModalHeading').textContent = `${speedResult.icon} Solved in ${state.seconds}s (${speedResult.tier} Tier)!`;
       document.getElementById('solveModalSummary').textContent = `You earned +${earnedPts} points this round!`;
@@ -902,31 +899,19 @@
         state.promoIndex = (idx + 1) % state.promoImages.length;
         localStorage.setItem('baaamboos_promo_index', String(state.promoIndex));
 
-        const candidates = [
-          currentImg.imageUrl,
-          currentImg.fallbackUrl,
-          currentImg.id ? `https://drive.google.com/uc?export=view&id=${currentImg.id}` : ''
-        ].filter(Boolean);
-
-        let tryIdx = 0;
         imgEl.onload = function() {
           frameEl.classList.remove('hidden');
           fallbackCard.classList.add('hidden');
         };
         imgEl.onerror = function() {
-          tryIdx++;
-          if (tryIdx < candidates.length) {
-            imgEl.src = candidates[tryIdx];
-          } else {
-            frameEl.classList.add('hidden');
-            fallbackCard.classList.remove('hidden');
-            document.getElementById('rewardCardTitle').textContent = currentImg.name || STORE_DETAILS.outlet;
-            document.getElementById('rewardCardSubtitle').textContent = `${STORE_DETAILS.address} • ${STORE_DETAILS.phone}`;
-          }
+          frameEl.classList.add('hidden');
+          fallbackCard.classList.remove('hidden');
+          document.getElementById('rewardCardTitle').textContent = currentImg.name || STORE_DETAILS.outlet;
+          document.getElementById('rewardCardSubtitle').textContent = `${STORE_DETAILS.address} • ${STORE_DETAILS.phone}`;
         };
 
         frameEl.classList.remove('hidden');
-        imgEl.src = candidates[0];
+        imgEl.src = currentImg.imageUrl;
         imgEl.alt = currentImg.name || 'Baaamboos Collection';
         captionEl.textContent = `${currentImg.name || 'Baaamboos Spotlight'} • ${STORE_DETAILS.outlet}, ${STORE_DETAILS.address} • ${STORE_DETAILS.phone}`;
       } else {
@@ -952,31 +937,30 @@
     });
 
     /* =====================================================================
-       CENTRALIZED API / LOCAL FALLBACK ADAPTER
+       HARDCODED CENTRALIZED BACKEND ADAPTER
        ===================================================================== */
     async function callBackend(payload) {
-      const useCloud = state.config.mode === 'cloud' && state.config.apiUrl.trim().startsWith('http');
-      if (useCloud) {
-        const url = new URL(state.config.apiUrl.trim());
-        Object.entries(payload || {}).forEach(([k, v]) => {
-          if (v !== undefined && v !== null) url.searchParams.set(k, String(v));
-        });
-        const res = await fetch(url.toString(), { method: 'GET' });
-        const text = await res.text();
-        let data;
-        try {
-          data = JSON.parse(text);
-        } catch (_) {
-          throw new Error('Server returned non-JSON. Redeploy Apps Script as a New Version.');
-        }
-        if (data.error) {
-          const err = new Error(data.error);
-          err.alreadyRegistered = Boolean(data.alreadyRegistered);
-          throw err;
-        }
-        return data;
+      if (HARDCODED_STORAGE_MODE !== 'cloud' || !HARDCODED_API_URL.startsWith('http')) {
+        throw new Error('Centralized backend is not configured.');
       }
-      return localFallbackBackend(payload);
+      const url = new URL(HARDCODED_API_URL);
+      Object.entries(payload || {}).forEach(([k, v]) => {
+        if (v !== undefined && v !== null) url.searchParams.set(k, String(v));
+      });
+      const res = await fetch(url.toString(), { method: 'GET' });
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (_) {
+        throw new Error('Server returned non-JSON. Redeploy Apps Script as a New Version.');
+      }
+      if (data.error) {
+        const err = new Error(data.error);
+        err.alreadyRegistered = Boolean(data.alreadyRegistered);
+        throw err;
+      }
+      return data;
     }
 
     async function loadRemoteBankAndImages(showNotification = false) {
@@ -1001,104 +985,6 @@
         }
       } catch (err) {
         if (showNotification) showToast(`Sync note: ${err.message}`);
-      }
-    }
-
-    function localFallbackBackend(payload) {
-      const db = JSON.parse(localStorage.getItem('baaamboos_local_db') || '{"players":{},"ledger":[],"history":[]}');
-      const weekId = getWeekId();
-
-      function computeLocalWallet(mobile) {
-        let gp = 0, rp = 0;
-        db.ledger.filter(x => x.mobile === mobile && x.weekId === weekId).forEach(x => {
-          if (x.type === 'gameplay') gp += x.points;
-          else rp += x.points;
-        });
-        const player = db.players[mobile];
-        return {
-          weekId,
-          gameplayPoints: gp,
-          referralPoints: rp,
-          totalPoints: gp + rp,
-          redemption: player?.redemption?.week_id === weekId ? player.redemption : null
-        };
-      }
-
-      if (payload.action === 'get_words') {
-        return { wordBank: state.liveWordBank, promoImages: state.promoImages };
-      }
-
-      if (payload.action === 'register') {
-        const mobile = String(payload.mobile || '').replace(/\D/g, '').slice(-10);
-        if (db.players[mobile]) {
-          const err = new Error('You are already registered! Please log in with your mobile number and password.');
-          err.alreadyRegistered = true;
-          throw err;
-        }
-        const code = (payload.name || 'BAM').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 3).padEnd(3, 'X') + mobile.slice(-4) + Math.floor(10 + Math.random() * 89);
-        db.players[mobile] = {
-          name: payload.name.trim(),
-          mobile,
-          password: payload.password,
-          referral_code: code,
-          redemption: null
-        };
-        if (payload.referralCode) {
-          const inviter = Object.values(db.players).find(p => p.referral_code === payload.referralCode.toUpperCase());
-          if (!inviter) throw new Error('Invalid referral code.');
-          if (inviter.mobile === mobile) throw new Error('Self-referral not allowed.');
-          db.ledger.push({ mobile, weekId, type: 'referral_referred', points: 50 });
-          db.ledger.push({ mobile: inviter.mobile, weekId, type: 'referral_referrer', points: 75 });
-        }
-        localStorage.setItem('baaamboos_local_db', JSON.stringify(db));
-        return { player: db.players[mobile], wallet: computeLocalWallet(mobile) };
-      }
-
-      if (payload.action === 'login') {
-        const mobile = String(payload.mobile || '').replace(/\D/g, '').slice(-10);
-        const p = db.players[mobile];
-        if (!p) throw new Error('Mobile number not registered. Please sign up first.');
-        if (p.password !== payload.password) throw new Error('Incorrect password. Use Forgot Password if needed.');
-        return { player: p, wallet: computeLocalWallet(mobile) };
-      }
-
-      if (payload.action === 'reset_password') {
-        const mobile = String(payload.mobile || '').replace(/\D/g, '').slice(-10);
-        const p = db.players[mobile];
-        if (!p) throw new Error('Mobile number not found.');
-        if (p.name.trim().toLowerCase() !== String(payload.name || '').trim().toLowerCase()) {
-          throw new Error('Name does not match our registration record.');
-        }
-        p.password = payload.newPassword;
-        localStorage.setItem('baaamboos_local_db', JSON.stringify(db));
-        return { player: p, wallet: computeLocalWallet(mobile), message: 'Password updated!' };
-      }
-
-      if (payload.action === 'complete_game') {
-        const earned = getSpeedTier(payload.seconds, payload.hintsUsed).total;
-        db.ledger.push({ mobile: payload.mobile, weekId, type: 'gameplay', points: earned });
-        localStorage.setItem('baaamboos_local_db', JSON.stringify(db));
-        return { earned, wallet: computeLocalWallet(payload.mobile) };
-      }
-
-      if (payload.action === 'claim_redemption') {
-        const w = computeLocalWallet(payload.mobile);
-        if (w.totalPoints <= 0) throw new Error('Earn points first before claiming.');
-        const p = db.players[payload.mobile];
-        if (!w.redemption) {
-          p.redemption = {
-            code: `BMB-${weekId.replace('-', '')}-${Math.floor(1000 + Math.random() * 9000)}`,
-            name: p.name,
-            mobile: p.mobile,
-            week_id: weekId,
-            gameplay_points: w.gameplayPoints,
-            referral_points: w.referralPoints,
-            points_claimed: w.totalPoints,
-            status: 'issued'
-          };
-          localStorage.setItem('baaamboos_local_db', JSON.stringify(db));
-        }
-        return { redemption: p.redemption, wallet: computeLocalWallet(payload.mobile) };
       }
     }
 
@@ -1334,8 +1220,20 @@
     }
 
     /* =====================================================================
-       UI SYNC, AUTHENTICATION, FORGOT PASSWORD & REDEMPTION PASS
+       UI SYNC, AUTHENTICATION, ADMIN GATE & REDEMPTION PASS
        ===================================================================== */
+    function syncAdminControls() {
+      const exportBtn = document.getElementById('exportCsvBtn');
+      const hintEl = document.getElementById('adminRoleHint');
+      if (isAdminUser()) {
+        exportBtn.classList.remove('hidden');
+        hintEl.textContent = `Admin access active for ${getActiveMobile()}.`;
+      } else {
+        exportBtn.classList.add('hidden');
+        hintEl.textContent = 'CSV export is restricted to authorized admin accounts.';
+      }
+    }
+
     function syncWalletUI() {
       const w = state.wallet;
       const weekId = w.weekId || getWeekId();
@@ -1365,6 +1263,8 @@
         document.getElementById('myReferralCode').textContent = 'LOGIN-TO-GET-CODE';
         renderReferralQR('');
       }
+
+      syncAdminControls();
 
       if (w.redemption) renderRedemptionPass(w.redemption);
       else document.getElementById('redemptionPassContainer').classList.add('hidden');
@@ -1605,24 +1505,18 @@
       }
     });
 
-    /* Settings & Refresh */
-    document.getElementById('storageModeSelect').value = state.config.mode;
-    document.getElementById('apiUrlInput').value = state.config.apiUrl;
-
-    document.getElementById('saveSyncSettingsBtn').addEventListener('click', () => {
-      state.config.mode = document.getElementById('storageModeSelect').value;
-      state.config.apiUrl = document.getElementById('apiUrlInput').value.trim() || DEFAULT_API_URL;
-      localStorage.setItem('baaamboos_config', JSON.stringify(state.config));
-      showToast('Storage settings saved!');
-    });
-
+    /* Refresh & Admin-Only CSV Export */
     document.getElementById('refreshWordsBtn').addEventListener('click', async () => {
       await loadRemoteBankAndImages(true);
       initPuzzle();
     });
 
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
-      const p = state.session?.player || { name: 'Guest', mobile: '', referral_code: '' };
+      if (!isAdminUser()) {
+        showToast('Admin permission required to export CSV.');
+        return;
+      }
+      const p = state.session?.player || { name: 'Admin', mobile: getActiveMobile(), referral_code: '' };
       const w = state.wallet;
       const csv = [
         'brand,week_id,name,mobile,referral_code,gameplay_points,referral_points,total_points,redemption_code',
